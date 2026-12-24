@@ -39,12 +39,12 @@ function sfondoQuote(c){const w=480,h=736,a=document.createElement('canvas');a.w
 const SERV='https://servizigis.regione.emilia-romagna.it/arcgis/rest/services/public/Agea2023_RGB/ImageServer/exportImage',XE=550082.5,YN=4980482.5;
 async function foto(x,z,w,h,pw,ph){const u=`${SERV}?bbox=${XE+x},${YN-z-h},${XE+x+w},${YN-z}&bboxSR=7791&imageSR=7791&size=${pw},${ph}&format=jpg&f=image`;const ac=new AbortController(),t=setTimeout(()=>ac.abort(),45000);try{const q=await fetch(u,{signal:ac.signal});if(!q.ok||!/image/.test(q.headers.get('content-type')||''))throw Error('foto '+q.status);return await createImageBitmap(await q.blob())}finally{clearTimeout(t)}}
 const U={uAll:{value:tex(bAll)},uVel:{value:tex(bV)},uHaVel:{value:WEB?0:1},uCampi:{value:tex(bC,{generateMipmaps:false,minFilter:T.LinearFilter})},
- uEx:{value:1},uNeve:{value:0},uGiorno:{value:1},uTram:{value:0},uAstri:{value:0},uSoleD:{value:new T.Vector3(0,1,0)},uLunaD:{value:new T.Vector3(0,-1,0)},uModo:{value:0},uPasso:{value:25},uOgni:{value:4},uCurve:{value:1},uBac:{value:1},uCam:{value:cam.position},uSole:{value:new T.Vector3(-.5,.72,-.48).normalize()}};
+ uEx:{value:1},uNeve:{value:0},uFascio:{value:new T.Vector4()},uGiorno:{value:1},uTram:{value:0},uAstri:{value:0},uSoleD:{value:new T.Vector3(0,1,0)},uLunaD:{value:new T.Vector3(0,-1,0)},uModo:{value:0},uPasso:{value:25},uOgni:{value:4},uCurve:{value:1},uBac:{value:1},uCam:{value:cam.position},uSole:{value:new T.Vector3(-.5,.72,-.48).normalize()}};
 const VELP=[557125-550082.5-204.8,(4951040+23*1280+2.5)-4959400-204.8,409.6];
-const comune=`uniform vec3 uCam,uSole;uniform float uEx,uNeve,uGiorno,uTram;varying vec3 vW;
+const comune=`uniform vec3 uCam,uSole;uniform float uEx,uNeve,uGiorno,uTram;uniform vec4 uFascio;varying vec3 vW;
 vec3 oriz(){return mix(mix(vec3(.075,.10,.19),mix(vec3(.80,.855,.88),vec3(.84,.865,.89),uNeve),uGiorno),vec3(.93,.62,.43),uTram*.55);}
 vec3 cielo(float y){return mix(oriz(),mix(vec3(.012,.02,.065),mix(vec3(.40,.57,.72),vec3(.50,.61,.73),uNeve),uGiorno),smoothstep(0.,mix(.35,.55,uGiorno),y));}
-vec3 aria(vec3 c){c*=mix(vec3(.27,.33,.48),vec3(1.),uGiorno)*mix(vec3(1.),vec3(1.10,.90,.78),uTram);float d=length(vW-uCam);float f=1.-exp(-pow(d/mix(95000.,75000.,uNeve),1.6));return mix(c,oriz(),f);}`;
+vec3 aria(vec3 c){vec3 q=vW-uFascio.xyz;vec3 b=c*vec3(.92,.96,1.)*uFascio.w*mix(.62,.06,uGiorno)/(1.+dot(q,q)*.012);c*=mix(vec3(.27,.33,.48),vec3(1.),uGiorno)*mix(vec3(1.),vec3(1.10,.90,.78),uTram);c+=b;float d=length(vW-uCam);float f=1.-exp(-pow(d/mix(95000.,75000.,uNeve),1.6));return mix(c,oriz(),f);}`;
 const mat=(own)=>new T.ShaderMaterial({side:T.DoubleSide,uniforms:{...U,...own},vertexShader:`${comune}
 attribute vec3 grid;attribute float h;attribute vec2 nr;uniform vec2 uO;uniform vec4 uBordo;varying vec2 vL,vUv;varying float vH,vGiu;varying vec3 vN;
 void main(){vUv=grid.xy;vL=uO+grid.xy*1280.;vH=h;float y=h;vGiu=0.;
@@ -452,7 +452,28 @@ const presepe=(()=>{const P=[],N=[],K=[],V=T.Vector3,M4=T.Matrix4,ME=(x,y,z,rx=0
  m.matrixAutoUpdate=false;m.frustumCulled=false;m.visible=false;S.add(m);const k=1.3;let ue=0;
  const posa=()=>{ue=U.uEx.value;m.matrix.makeBasis(new V(.471*k,0,.882*k),new V(0,k,0),new V(-.882*k,0,.471*k)).setPosition(c[0]-9600,y*ue,c[1]-14720);m.matrixWorldNeedsUpdate=true};posa();
  return{m,c,y,tri:P.length/9,passo:n=>{const d=Math.hypot(cam.position.x-c[0]+9600,cam.position.y-y*U.uEx.value,cam.position.z-c[1]+14720);m.visible=NAT.on&&d<2500;if(m.visible){if(ue!=U.uEx.value)posa();m.material.uniforms.uT.value=n/1000%1000}}}})();
-function natale(n){invito(n);if(!NAT.on)return;tempo(n);lucine.passo(n);presepe.passo(n);musica(n);const dt=Math.min(.1,NAT.t?(n-NAT.t)/1000:0);NAT.t=n;
+/* ---------- fascio di luce dal cielo al Bambino: tutto il 25 dicembre, ora italiana ---------- */
+// a dicembre l'Italia è sempre un'ora avanti su UTC, qualunque sia il fuso del telefono; con ?fascio nell'indirizzo si vede anche negli altri giorni
+const eNatale=ms=>{const d=new Date(ms+36e5);return d.getUTCMonth()==11&&d.getUTCDate()==25};
+const fascio=(()=>{const H=6500,P=[],I=[],n=72,prova=new URLSearchParams(location.search).has('fascio');
+ for(let k=0;k<=n;k++)for(const x of[-1,1])P.push(x,k/n,0);for(let k=0;k<n;k++){const a=k*2;I.push(a,a+1,a+2,a+1,a+3,a+2)}
+ const base=new T.Vector3(presepe.c[0]-9600-.482,0,presepe.c[1]-14720+.257),un={...U,uT:{value:0},uPx:{value:900},uB:{value:base},uF:{value:0}};
+ const testa=`uniform vec3 uCam,uB;uniform float uPx,uT,uF,uGiorno;varying vec2 vP;varying float vA,vL,vH;`,G=new T.Group();
+ const pezzo=(g,vs,fs)=>{const m=new T.Mesh(g,new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,uniforms:un,vertexShader:testa+vs,fragmentShader:testa+fs}));m.frustumCulled=false;m.renderOrder=4;G.add(m)};
+ // colonna sempre rivolta verso chi guarda, mai più sottile di qualche pixel, spostata appena in avanti perché il tetto della capanna non la tagli
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setIndex(I);
+ pezzo(g,`void main(){float t=position.y,h=${H}.*t*t*t;vec3 q=uB+vec3(0.,h,0.);vec3 v=uCam-q;float d=length(v),o=length(v.xz),r=max(3.2+h*.012,15.*d/uPx);vec3 la=vec3(v.z,0.,-v.x)/max(o,.01);
+   q+=la*position.x*r+v/d*min(4.,d*.2);vP=vec2(position.x,t);vH=h;vL=smoothstep(20.,400.,d);vA=(1.-smoothstep(.3,1.,h/${H}.))*smoothstep(.4,1.6,o/r);gl_Position=projectionMatrix*viewMatrix*vec4(q,1.);}`,
+  `void main(){float x=abs(vP.x),bo=(1.-x*x)*(1.-x*x),nu=exp(-x*x*30.),al=exp(-x*x*5.)*bo;float mo=1.+.10*sin(vP.x*23.+uT*.5)*sin(vP.x*9.-uT*.8)+.05*sin(vH*.05+uT*1.6);
+   float a=(nu*mix(mix(.42,.62,uGiorno),.9,vL)+al*mix(.30,mix(.42,.52,uGiorno),vL))*mo*vA*uF*smoothstep(0.,1.2,vH);vec3 c=mix(vec3(.80,.89,1.),mix(vec3(.42,.56,.80),vec3(1.),smoothstep(.05,.5,nu)),uGiorno);gl_FragColor=vec4(mix(c,vec3(1.),nu),min(a,.96));}`);
+ // alone dove la luce tocca la mangiatoia
+ pezzo(new T.PlaneGeometry(2,2),`void main(){vec3 q=uB+vec3(0.,.85,0.),v=uCam-q;float d=length(v),r=max(3.4,20.*d/uPx);q+=v/d*min(4.,d*.2);vP=position.xy;vH=0.;vA=1.;vL=smoothstep(20.,400.,d);vec4 e=viewMatrix*vec4(q,1.);e.xy+=position.xy*r;gl_Position=projectionMatrix*e;}`,
+  `void main(){float r=length(vP);if(r>1.)discard;float a=(pow(1.-r,2.5)*mix(.55,.95,vL))*(1.+.06*sin(uT*1.6))*uF*mix(1.,.8,uGiorno);gl_FragColor=vec4(1.,1.,1.,min(a,.96));}`);
+ G.visible=false;S.add(G);let f=0,pt=0;
+ const spegni=()=>{f=pt=0;G.visible=false;U.uFascio.value.w=0};
+ return{G,spegni,passo:n=>{const v=+(prova||eNatale(Date.now())),dt=pt?Math.min(.1,(n-pt)/1000):0;pt=n;if(f!=v){f=v>f?Math.min(1,f+dt/4):Math.max(0,f-dt/4);tocca()}G.visible=f>0;const e=f*f*(3-2*f);un.uF.value=e;if(!f){U.uFascio.value.w=0;return}
+  base.y=presepe.y*U.uEx.value;U.uFascio.value.set(base.x,base.y+4,base.z,e);un.uT.value=n/1000%1000;un.uPx.value=vh/2/Math.tan(cam.fov*Math.PI/360)}}})();
+function natale(n){invito(n);if(!NAT.on)return;tempo(n);lucine.passo(n);presepe.passo(n);fascio.passo(n);musica(n);const dt=Math.min(.1,NAT.t?(n-NAT.t)/1000:0);NAT.t=n;
  if(!NAT.prossimo||!INV.da)NAT.prossimo=n+7000;if(n>NAT.prossimo&&!NAT.giro)incontra();
  const g=NAT.giro;if(g){g.t+=dt/DUR;const k=g.t*2-1,G=babbo.G,s=g.s,x=g.b.clone().addScaledVector(g.c,k*g.amp);x.y+=Math.sin(g.t*9)*g.len*.05+g.len*.1*(1-k*k);const X=x.x+9600,Z=x.z+14720;if(dentro(X,Z)){const m=quota(X,Z)*stato.ex+g.len*.12;if(x.y<m)x.y=m}
   G.position.copy(x).addScaledVector(g.c,-g.len*.5);G.rotation.set(0,Math.atan2(-g.c.z,g.c.x),Math.cos(g.t*9)*.07,'YXZ');G.visible=true;
@@ -572,12 +593,12 @@ function cieloFisso(){U.uGiorno.value=1;U.uTram.value=0;U.uAstri.value=0;U.uSole
 function tempo(n){if(!NAT.ciclo)return;const dt=NAT.tc?Math.min(200,n-NAT.tc):0;NAT.tc=n;NAT.fase=(NAT.fase+dt/CICLO)%1;if(sporco<=0&&n-NAT.c<62)return;NAT.c=n;luce(NAT.fase);stelle.material.uniforms.uT.value=n/1000%1000;if(sporco<=0){sporco=1;soloCielo=true}}
 $('#ciclo').onchange=e=>{NAT.ciclo=e.target.checked;NAT.tc=0;try{localStorage.setItem('vc-ciclo',+NAT.ciclo)}catch(_){}if(!NAT.ciclo)cieloFisso();tocca()};
 try{if(localStorage.getItem('vc-ciclo')=='0'){NAT.ciclo=false;$('#ciclo').checked=false}}catch(e){}
-function festa(v,ricorda){NAT.on=v;NAT.t=0;NAT.prossimo=0;U.uNeve.value=+v;nc.style.display=v?'block':'none';$('#natale').checked=v;$('#alpresepe').hidden=$('#chiama').hidden=$('#rigamusica').hidden=$('#rigasuono').hidden=$('#rigaciclo').hidden=!v;NAT.tc=0;$('#rigavoce').hidden=!v||!VOCE.dati;if(!v){zitto();muto();fermaMusica();cieloFisso();NAT.giro=null;NAT.scia=[];babbo.G.visible=false;lucine.m.visible=presepe.m.visible=false}if(ricorda)try{localStorage.setItem('vc-natale',+v)}catch(e){}tocca()}
+function festa(v,ricorda){NAT.on=v;NAT.t=0;NAT.prossimo=0;U.uNeve.value=+v;nc.style.display=v?'block':'none';$('#natale').checked=v;$('#alpresepe').hidden=$('#chiama').hidden=$('#rigamusica').hidden=$('#rigasuono').hidden=$('#rigaciclo').hidden=!v;NAT.tc=0;$('#rigavoce').hidden=!v||!VOCE.dati;if(!v){zitto();muto();fermaMusica();cieloFisso();NAT.giro=null;NAT.scia=[];babbo.G.visible=false;lucine.m.visible=presepe.m.visible=false;fascio.spegni()}if(ricorda)try{localStorage.setItem('vc-natale',+v)}catch(e){}tocca()}
 $('#natale').onchange=e=>festa(e.target.checked,true);$('#chiama').onclick=()=>{document.body.classList.remove('aperto');incontra()};
 // dall'8 dicembre all'Epifania parte da sola, salvo scelta diversa di chi la usa
 {let v=null;try{v=localStorage.getItem('vc-natale')}catch(e){}const o=new Date(),g=(o.getMonth()+1)*100+o.getDate();festa(v!=null?v=='1':(g>=1208||g<=106)&&!matchMedia('(prefers-reduced-motion:reduce)').matches)}
 {const t=W3(8300,15900),a=-34*Math.PI/180,b=42*Math.PI/180;ctl.target.copy(t);cam.position.copy(t).add(new T.Vector3(Math.sin(a)*Math.cos(b),Math.sin(b),Math.cos(a)*Math.cos(b)).multiplyScalar(32000))}
-window.__vista={SM,VOCE,MUS,BRANI,componi,canta,coro,presepe,lucine,luce,stelle,SUO,L:VL,NAT,festa,incontra,babbo,U,lev,posto,trovami,decolla,atterra,vai,VISTE,quota,cam,ctl,R,stato,tasselli,colpisci,volo,E2,punti,tocca,occupato:()=>incarico,fermo:()=>!anim&&!incarico&&sporco<=0};
+window.__vista={SM,VOCE,MUS,BRANI,componi,canta,coro,presepe,fascio,eNatale,lucine,luce,stelle,SUO,L:VL,NAT,festa,incontra,babbo,U,lev,posto,trovami,decolla,atterra,vai,VISTE,quota,cam,ctl,R,stato,tasselli,colpisci,volo,E2,punti,tocca,occupato:()=>incarico,fermo:()=>!anim&&!incarico&&sporco<=0};
 // si parte già in volo sopra la valle; il mouse si aggancia al primo clic, come vogliono i browser
 // il tocco sulla schermata iniziale apre il volo e insieme sblocca la musica
 function entra(){if(INV.da)return;INV.da=performance.now()+2500;sblocca();$('#avvio').classList.add('via');$('#entra').blur();if(!mobile)aggancia()}
