@@ -25,7 +25,7 @@ const canvas=$('#gl'),ov=$('#ov'),cx=ov.getContext('2d');
 const R=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
 R.outputColorSpace=T.LinearSRGBColorSpace;R.setPixelRatio(Math.min(devicePixelRatio,mobile?1.6:2));
 const S=new T.Scene(),cam=new T.PerspectiveCamera(42,1,2,90000);
-const ctl=new OrbitControls(cam,canvas);Object.assign(ctl,{enableDamping:true,dampingFactor:.09,screenSpacePanning:false,maxPolarAngle:1.53,minDistance:60,maxDistance:42000,zoomSpeed:1.1});
+const ctl=new OrbitControls(cam,canvas);Object.assign(ctl,{enableDamping:true,dampingFactor:.09,screenSpacePanning:false,maxPolarAngle:1.53,minDistance:14,maxDistance:42000,zoomSpeed:1.1});
 ctl.mouseButtons={LEFT:T.MOUSE.PAN,MIDDLE:T.MOUSE.DOLLY,RIGHT:T.MOUSE.ROTATE};ctl.touches={ONE:T.TOUCH.PAN,TWO:T.TOUCH.DOLLY_ROTATE};
 let sporco=3,soloCielo=false;const tocca=()=>{sporco=3;soloCielo=false};ctl.addEventListener('change',tocca);
 const tex=(img,o={})=>{const t=new T.Texture(img);t.flipY=false;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.anisotropy=8;Object.assign(t,o);t.needsUpdate=true;return t};
@@ -122,12 +122,14 @@ async function caricaSfondo(){const L=[];for(let j=0;j<4;j++)for(let i=0;i<3;i++
 let velSt=0;async function caricaVeleia(){velSt=1;try{const n=mobile?1024:2048;U.uVel.value=tex(await foto(VELP[0],VELP[1],VELP[2],VELP[2],n,n));U.uHaVel.value=1;tocca()}catch(e){setTimeout(()=>{velSt=0},20000)}}
 
 /* ---------- edifici: sagome vere, altezze stimate ---------- */
-const matC=new T.ShaderMaterial({side:T.DoubleSide,uniforms:U,vertexShader:`${comune} attribute vec3 color;attribute vec3 normal2;varying vec3 vC,vN;void main(){vC=color;vN=normal2;vW=vec3(position.x,position.y*uEx,position.z);gl_Position=projectionMatrix*viewMatrix*vec4(vW,1.);}`,
- fragmentShader:`${comune} varying vec3 vC,vN;void main(){float l=max(0.,dot(normalize(vN),uSole)),tp=floor(vC.b*.5+.01);vec3 vc=vC-vec3(0.,0.,2.*tp);
+const matC=new T.ShaderMaterial({side:T.DoubleSide,uniforms:U,vertexShader:`${comune} attribute vec3 color;attribute vec3 normal2;attribute vec2 bordo;varying vec2 vB;varying vec3 vC,vN;void main(){vC=color;vN=normal2;vB=bordo;vW=vec3(position.x,position.y*uEx,position.z);gl_Position=projectionMatrix*viewMatrix*vec4(vW,1.);}`,
+ fragmentShader:`${comune} varying vec2 vB;varying vec3 vC,vN;void main(){float l=max(0.,dot(normalize(vN),uSole)),tp=floor(vC.b*.5+.01);vec3 vc=vC-vec3(0.,0.,2.*tp);
  if(tp>2.5){vec2 o=normalize(vec2(-vN.z,vN.x)+1e-5),k=vec2(dot(vW.xz,o),vW.y/uEx);if(tp<3.5){k/=vec2(.6,.27);k.x+=.5*mod(floor(k.y),2.);float h=fract(sin(dot(floor(k),vec2(12.99,78.23)))*4375.5);vc*=mix(.8+.36*h,1.,smoothstep(.3,1.,length(fwidth(k))));}else{float a=k.x/.28;vc*=mix(.84+.3*abs(sin(a*3.1416)),1.,smoothstep(.2,.7,fwidth(a)));}}
  vec3 q=mix(vc,vec3(.97,.98,1.),uNeve*step(.3,vN.y)*.9);vec3 r=aria(q*(.62+.55*l));
  if(tp>1.5&&tp<2.5)r+=vec3(1.,.66,.26)*(1.-uGiorno)*.85;
  if(tp<.5&&uGiorno<.99&&abs(vN.y)<.3){vec2 w=vec2(vN.x*vW.z-vN.z*vW.x,vW.y/uEx)/vec2(2.6,2.8),f=fract(w);float h=fract(sin(dot(floor(w),vec2(12.99,78.23)))*4375.5),fin=step(.3,f.x)*step(f.x,.64)*step(.34,f.y)*step(f.y,.78)*step(.45,h);r+=vec3(1.,.66,.26)*mix(fin,.24,smoothstep(.25,.7,length(fwidth(w))))*(1.-uGiorno)*.95;}
+ if(uNeve>.5&&uGiorno<.9&&vB.x<9.&&abs(vN.y)<.3){float pa=.62,u=(vN.x*vW.z-vN.z*vW.x)/pa,fu=fwidth(u),fy=fwidth(vB.x),k=floor(u);vec2 e=vec2((fract(u)-.5)*pa,vB.x-.2);float r0=max(.1,fy*.7),pt=1.-smoothstep(r0*.5,r0,length(e)),al=.45*exp(-dot(e,e)*22.),y=max(.13,fy*.75),li=(1.-smoothstep(y*.6,y*1.2,abs(vB.x-y)))*min(1.,.22/y+.18)*.8;
+  vec3 c4=.5+.5*cos(6.2832*(floor(mod(k,4.))*.25+vec3(.0,.67,.33))),co=mix(vec3(1.,.80,.42),mix(c4,vec3(1.),.15),step(.66,vB.y));vec3 me=mix(vec3(1.,.80,.42),vec3(.95,.72,.68),step(.66,vB.y));r+=mix(co*max(pt,al),me*li,smoothstep(.3,.7,fu))*(1.-uGiorno)*1.1;}
  gl_FragColor=vec4(r,1.);}`});
 /* ---------- chiesa di San Michele Arcangelo: pianta e tetti dalle foto aeree, facciata e fianco sinistro dalle foto da terra; retro e lato destro stimati ---------- */
 // s = metri dalla facciata verso l'abside, t = metri dallo spigolo sinistro verso destra
@@ -196,17 +198,17 @@ function chiesa(tri){
   cassa(x-.14,x+.14,a+x-.14,a+x+.14,23,23.35,RO);ferro(x,a+x,23.3,1.5,.36)}
 }
 {const per=new Map();for(const b of V.edifici){const n=(b.length-2)/2;let x=0,z=0;for(let k=0;k<n;k++){x+=b[2+2*k]/10/n;z+=b[3+2*k]/10/n}const id=Math.floor(x/TS)+Math.floor(z/TS)*NX;(per.get(id)||per.set(id,[]).get(id)).push(b)}
- for(const[id,L]of per){const P=[],N=[],K=[];const tri=(a,b,c,col)=>{const u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],v=[c[0]-a[0],c[1]-a[1],c[2]-a[2]];let n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];const l=Math.hypot(...n)||1;let s=1/l;if(col.up&&n[1]<0)s=-s;if(col.n){n=col.n;s=1/Math.hypot(...n)}for(const q of[a,b,c]){P.push(q[0]-9600,q[1],q[2]-14720);N.push(n[0]*s,n[1]*s,n[2]*s);K.push(col.c[0],col.c[1],col.c[2])}};
+ for(const[id,L]of per){const P=[],N=[],K=[],BO=[];const tri=(a,b,c,col)=>{const u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],v=[c[0]-a[0],c[1]-a[1],c[2]-a[2]];let n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];const l=Math.hypot(...n)||1;let s=1/l;if(col.up&&n[1]<0)s=-s;if(col.n){n=col.n;s=1/Math.hypot(...n)}for(const q of[a,b,c]){BO.push(col.y==null?99:Math.max(0,col.y-q[1]),col.se||0);P.push(q[0]-9600,q[1],q[2]-14720);N.push(n[0]*s,n[1]*s,n[2]*s);K.push(col.c[0],col.c[1],col.c[2])}};
   const SMT=SM(8,12);if(id==Math.floor(SMT[0]/TS)+Math.floor(SMT[1]/TS)*NX)chiesa(tri);
   for(const b of L){const H=b[0]/10,cr=b[1],tetto={up:1,c:[(cr>>16)/255*1.02,(cr>>8&255)/255,(cr&255)/255]},muro={c:[.86,.79,.68]};let p=[];for(let k=2;k<b.length;k+=2)p.push([b[k]/10,b[k+1]/10]);
    if(smQui(p.reduce((a,q)=>a+q[0],0)/p.length,p.reduce((a,q)=>a+q[1],0)/p.length)){(window.__sm=window.__sm||[]).push(b);continue}
    let ar=0;p.forEach((a,k)=>{const c=p[(k+1)%p.length];ar+=a[0]*c[1]-c[0]*a[1]});if(ar<0)p.reverse();
-   const g=p.map(q=>quota(q[0],q[1])),g0=Math.min(...g)-1,y=g.reduce((a,b)=>a+b)/g.length+H,n=p.length;
-   p.forEach((a,k)=>{const c=p[(k+1)%n],A=[a[0],g0,a[1]],B=[c[0],g0,c[1]],A2=[a[0],y,a[1]],B2=[c[0],y,c[1]];tri(A,A2,B,muro);tri(B,A2,B2,muro)});
+   const g=p.map(q=>quota(q[0],q[1])),g0=Math.min(...g)-1,y=g.reduce((a,b)=>a+b)/g.length+H,n=p.length,gronda={c:muro.c,y,se:(p[0][0]*7.31+p[0][1]*3.17)%1};
+   p.forEach((a,k)=>{const c=p[(k+1)%n],A=[a[0],g0,a[1]],B=[c[0],g0,c[1]],A2=[a[0],y,a[1]],B2=[c[0],y,c[1]];tri(A,A2,B,gronda);tri(B,A2,B2,gronda)});
    if(n==4&&H<9){let q=p;const l=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);if(l(p[0],p[1])<l(p[1],p[2]))q=[p[1],p[2],p[3],p[0]];const w=l(q[1],q[2]),r=y+Math.min(3.2,w*.19),m1=[(q[1][0]+q[2][0])/2,r,(q[1][1]+q[2][1])/2],m2=[(q[3][0]+q[0][0])/2,r,(q[3][1]+q[0][1])/2],e=q.map(a=>[a[0],y,a[1]]);
     tri(e[0],e[1],m1,tetto);tri(e[0],m1,m2,tetto);tri(e[2],e[3],m2,tetto);tri(e[2],m2,m1,tetto);tri(e[1],e[2],m1,muro);tri(e[3],e[0],m2,muro)}
    else for(const f of T.ShapeUtils.triangulateShape(p.map(q=>new T.Vector2(q[0],q[1])),[]))tri(...f.map(k=>[p[k][0],y,p[k][1]]),tetto)}
-  const G=new T.BufferGeometry();G.setAttribute('position',new T.Float32BufferAttribute(P,3));G.setAttribute('normal2',new T.Float32BufferAttribute(N,3));G.setAttribute('color',new T.Float32BufferAttribute(K,3));const m=new T.Mesh(G,matC);m.frustumCulled=false;m.visible=false;S.add(m);tasselli[id].casa=m}}
+  const G=new T.BufferGeometry();G.setAttribute('position',new T.Float32BufferAttribute(P,3));G.setAttribute('normal2',new T.Float32BufferAttribute(N,3));G.setAttribute('color',new T.Float32BufferAttribute(K,3));G.setAttribute('bordo',new T.Float32BufferAttribute(BO,2));const m=new T.Mesh(G,matC);m.frustumCulled=false;m.visible=false;S.add(m);tasselli[id].casa=m}}
 
 /* ---------- etichette ---------- */
 const pv=(a,b)=>[VELP[0]+a/1932*409.6,VELP[1]+b/1932*409.6];
@@ -217,7 +219,7 @@ for(const[n,k,pop,x,z,ele]of V.luoghi){if(/^Vel+eia Romana$/.test(n))continue;co
  const g=/^(Carpaneto|Gropparello|Lugagnano|Morfasso|Castell'Arq|Roveleto)/.test(n);const t=monte?'monte':/castle|ruins/.test(k)?'rocca':g?'centro':'luogo';
  const N=n[0].toUpperCase()+n.slice(1);ag(t=='monte'?`${N}  ${ele||Math.round(quota(x,z))}`:N,x,z,t,g?800:monte?(+ele>1000||/Guselli/.test(n)?500:200):100+pop+(n=='Rustigazzo'||n=='Chero'?350:0)+(t=='rocca'?80:0),g?60000:/Obolo|Guselli/.test(n)?30000:pop>=60||n=='Chero'||n=='Rustigazzo'||n=='Magnano'?16000:monte?9000:pop>12?6500:t=='rocca'?6000:3500)}
 // nomi indicati da chi conosce la valle, assenti in OpenStreetMap
-ag('Chiesa di San Michele',...SM(1.7,10.1),'luogo',360,5000,{h:quota(...SM(-2,5))+25});ag('Uccellaia',5099,22637,'luogo',330,9000);ag('Pedrini',5318,22325,'luogo',340,9000);
+ag('Chiesa di San Michele',...SM(1.7,10.1),'luogo',360,5000,{rosso:1,h:quota(...SM(-2,5))+25});ag('Presepe',...SM(-9,5.4),'scavo',355,260,{nat:1,h:quota(...SM(-9,5.4))+9});ag('Uccellaia',5099,22637,'luogo',330,9000);ag('Pedrini',5318,22325,'luogo',340,9000);
 E2.sort((a,b)=>b.r-a.r);
 const CHP=[];for(let k=0;k<V.chero.length;k+=2)CHP.push([V.chero[k],V.chero[k+1]]);
 // quote sulle curve direttrici: punti calcolati dove il terreno attraversa davvero quella quota
@@ -232,11 +234,11 @@ function coperto(x,y,z,alza){if(!stato.libero())return coperto0(x,y,z,alza);cons
 function coperto0(x,y,z,alza){const p=cam.position,X=x-9600,Y=y*stato.ex+alza,Z=z-14720,d=Math.hypot(X-p.x,Y-p.y,Z-p.z),n=Math.min(90,12+(d/110|0));for(let k=1;k<n;k++){const f=Math.pow(k/n,.8)*.985,a=p.x+(X-p.x)*f+9600,b=p.z+(Z-p.z)*f+14720;if(dentro(a,b)&&quota(a,b)*stato.ex>p.y+(Y-p.y)*f+d*.0012)return true}return false}
 function disegna(){cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,vw,vh);const occ=[],libero=(a,b,c,d)=>{for(const o of occ)if(a<o[2]&&c>o[0]&&b<o[3]&&d>o[1])return false;occ.push([a,b,c,d]);return true};
  cx.textBaseline='middle';cx.lineJoin='round';const p=cam.position;
- if(stato.luoghi)for(const e of E2){const d=Math.hypot(e.x-9600-p.x,e.h*stato.ex-p.y,e.z-14720-p.z);if(d>e.max||(e.t=='veleia'&&d<1000))continue;const s=pr(e.x,e.h,e.z);if(!s||s[0]<-60||s[0]>vw+60||s[1]<0||s[1]>vh)continue;
-  const ve=e.t=='veleia',alto=ve?46:e.t=='scavo'?30:e.t=='centro'?20:12;cx.font=ve?'600 19px Palatino Linotype,Palatino,Georgia,serif':e.t=='centro'?'600 14px Palatino Linotype,Georgia,serif':e.t=='monte'?'italic 12.5px Palatino Linotype,Georgia,serif':e.t=='scavo'?'600 13.5px Palatino Linotype,Georgia,serif':'13px Palatino Linotype,Georgia,serif';
+ if(stato.luoghi)for(const e of E2){if(e.nat&&U.uNeve.value<.5)continue;const d=Math.hypot(e.x-9600-p.x,e.h*stato.ex-p.y,e.z-14720-p.z);if(d>e.max||(e.t=='veleia'&&d<1000))continue;const s=pr(e.x,e.h,e.z);if(!s||s[0]<-60||s[0]>vw+60||s[1]<0||s[1]>vh)continue;
+  const ve=e.t=='veleia',alto=ve?46:e.t=='scavo'?30:e.t=='centro'?20:12;cx.font=ve?'600 19px Palatino Linotype,Palatino,Georgia,serif':e.t=='centro'?'600 14px Palatino Linotype,Georgia,serif':e.t=='monte'?'italic 12.5px Palatino Linotype,Georgia,serif':e.t=='scavo'?'600 13.5px Palatino Linotype,Georgia,serif':(e.rosso?'700 15px':'13px')+' Palatino Linotype,Georgia,serif';
   const w=cx.measureText(e.n).width,x=s[0],y=s[1]-alto,m=ve?10:4;if(occ.some(o=>x-w/2-m<o[2]&&x+w/2+m>o[0]&&y-10<o[3]&&s[1]>o[1]))continue;if(!ve&&coperto(e.x,e.h,e.z,12))continue;libero(x-w/2-m,y-11,x+w/2+m,y+11);
   cx.strokeStyle=ve||e.t=='scavo'?'#f6cc5b':'rgba(255,250,235,.85)';cx.lineWidth=ve?2:1.1;cx.beginPath();cx.moveTo(x,s[1]);cx.lineTo(x,y+9);cx.stroke();cx.fillStyle=cx.strokeStyle;cx.beginPath();if(e.t=='monte'){cx.moveTo(x,s[1]-5);cx.lineTo(x+4,s[1]+2);cx.lineTo(x-4,s[1]+2)}else cx.arc(x,s[1],ve?4.5:2.4,0,7);cx.fill();
-  if(ve){cx.fillStyle='#7c1f1a';cx.beginPath();cx.roundRect(x-w/2-m,y-14,w+2*m,28,4);cx.fill();cx.strokeStyle='#f6cc5b';cx.lineWidth=1.3;cx.stroke();cx.fillStyle='#fff3d2'}else{cx.strokeStyle='rgba(24,26,20,.82)';cx.lineWidth=3.4;cx.strokeText(e.n,x-w/2,y);cx.fillStyle=e.t=='scavo'?'#ffe08a':'#fffaf0'}cx.fillText(e.n,x-w/2,y+(ve?1:0))}
+  if(ve){cx.fillStyle='#7c1f1a';cx.beginPath();cx.roundRect(x-w/2-m,y-14,w+2*m,28,4);cx.fill();cx.strokeStyle='#f6cc5b';cx.lineWidth=1.3;cx.stroke();cx.fillStyle='#fff3d2'}else{cx.strokeStyle=e.rosso?'rgba(255,250,240,.96)':'rgba(24,26,20,.82)';cx.lineWidth=e.rosso?4.6:3.4;cx.strokeText(e.n,x-w/2,y);cx.fillStyle=e.rosso?'#c4161c':e.t=='scavo'?'#ffe08a':'#fffaf0'}cx.fillText(e.n,x-w/2,y+(ve?1:0))}
  if(curveSu()&&stato.quote){const I=U.uPasso.value*U.uOgni.value;cx.font='600 11.5px Georgia,serif';let n=0,prove=0;const scuro=stato.modo==0;
   for(const q of punti(I)){if(n>70||prove>260)break;const s=pr(q.x,q.h,q.z);if(!s||s[0]<10||s[0]>vw-10||s[1]<10||s[1]>vh-10)continue;const d=Math.hypot(q.x-9600-p.x,q.h*stato.ex-p.y,q.z-14720-p.z);const mpx=d/vh*.77;if(I/mpx<9||mpx>9)continue;
    const a=pr(q.x-q.tx*18*mpx,q.h,q.z-q.tz*18*mpx),b=pr(q.x+q.tx*18*mpx,q.h,q.z+q.tz*18*mpx);if(!a||!b)continue;let ux=b[0]-a[0],uy=b[1]-a[1];if(Math.hypot(ux,uy)<15)continue;const x=s[0],y=s[1];if(occ.some(o=>x-44<o[2]&&x+44>o[0]&&y-26<o[3]&&y+26>o[1]))continue;prove++;if(coperto(q.x,q.h,q.z,3))continue;occ.push([x-20,y-12,x+20,y+12]);n++;
@@ -244,14 +246,14 @@ function disegna(){cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,vw,vh);cons
  if(gps){const s=pr(gps.x,gps.h,gps.z);if(s){cx.beginPath();cx.arc(s[0],s[1],9,0,7);cx.fillStyle='#1b6ca8';cx.fill();cx.lineWidth=3;cx.strokeStyle='#fff';cx.stroke();cx.font='600 13px Georgia,serif';cx.lineWidth=3.4;cx.strokeStyle='rgba(20,30,40,.85)';const w=cx.measureText('Tu sei qui').width;cx.strokeText('Tu sei qui',s[0]-w/2,s[1]-20);cx.fillStyle='#fff';cx.fillText('Tu sei qui',s[0]-w/2,s[1]-20)}}
  // bussola e scala
  const az=stato.libero()?VL.yaw:ctl.getAzimuthalAngle();$('#ago').style.transform=`rotate(${az}rad)`;
- const mpx=cam.position.distanceTo(ctl.target)*2*Math.tan(cam.fov*Math.PI/360)/vh,L=[10,20,50,100,200,500,1000,2000,5000,10000].find(k=>k/mpx>60)||10000;$('#scala i').style.width=L/mpx+'px';$('#scala b').textContent=L<1000?L+' m':L/1000+' km'}
+ const mpx=cam.position.distanceTo(ctl.target)*2*Math.tan(cam.fov*Math.PI/360)/vh,L=[2,5,10,20,50,100,200,500,1000,2000,5000,10000].find(k=>k/mpx>60)||10000;$('#scala i').style.width=L/mpx+'px';$('#scala b').textContent=L<1000?L+' m':L/1000+' km'}
 
 /* ---------- viste e volo ---------- */
 let anim=null;const W3=(x,z,a=0)=>new T.Vector3(x-9600,quota(x,z)*stato.ex+a,z-14720);
 function vai(x,z,dist,az,alt,ms=2600){const t1=W3(x,z),a=az*Math.PI/180,b=alt*Math.PI/180,p1=t1.clone().add(new T.Vector3(Math.sin(a)*Math.cos(b),Math.sin(b),Math.cos(a)*Math.cos(b)).multiplyScalar(dist));const p0=cam.position.clone(),t0=ctl.target.clone(),salto=Math.min(3500,p0.distanceTo(p1)*.13),t=performance.now();
  if(!ms||matchMedia('(prefers-reduced-motion:reduce)').matches){cam.position.copy(p1);ctl.target.copy(t1);anim=null;tocca();return}
  anim=n=>{const k=Math.min(1,(n-t)/ms),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;cam.position.lerpVectors(p0,p1,e);cam.position.y+=Math.sin(Math.PI*e)*salto;ctl.target.lerpVectors(t0,t1,e);return k<1}}
-const VISTE={valle:()=>vai(8300,15900,32000,-34,42),veleia:()=>vai(...pv(1000,1080),430,-25,42),conca:()=>vai(6300,20600,8200,28,27),sorgenti:()=>vai(3300,24700,4300,25,26),pianura:()=>vai(14600,5200,9000,200,30),chiesa:()=>vai(...SM(2,11),82,-104,13)};
+const VISTE={valle:()=>vai(8300,15900,32000,-34,42),veleia:()=>vai(...pv(1000,1080),430,-25,42),conca:()=>vai(6300,20600,8200,28,27),sorgenti:()=>vai(3300,24700,4300,25,26),pianura:()=>vai(14600,5200,9000,200,30),chiesa:()=>vai(...SM(2,11),82,-104,13),presepe:()=>vai(...SM(-8,5.4),mobile&&innerWidth<innerHeight?34:21,-74,9)};
 const ris=[];{let ac=0;ris.push(CHP[0]);for(let k=1;k<CHP.length;k++){let[a,b]=CHP[k-1],[c,d]=CHP[k],l=Math.hypot(c-a,d-b),s=60-ac;while(s<=l){ris.push([a+(c-a)*s/l,b+(d-b)*s/l]);s+=60}ac=l-(s-60)}}
 const lis=ris.map((_,k)=>{let x=0,z=0,n=0;for(let a=Math.max(0,k-11);a<=Math.min(ris.length-1,k+11);a++){x+=ris[a][0];z+=ris[a][1];n++}return[x/n,z/n]}).reverse();
 const suP=u=>{u=Math.min(Math.max(u,0),lis.length-1.001);const i=u|0,f=u-i;return[lis[i][0]*(1-f)+lis[i+1][0]*f,lis[i][1]*(1-f)+lis[i+1][1]*f]};
@@ -291,9 +293,9 @@ const suolo=()=>quota(cam.position.x+9600,cam.position.z+14720)*stato.ex,aTerra=
 // in volo le linee di altitudine partono rade, una ogni 100 m, qualunque sia la scelta nel pannello
 const curveSu=()=>VL.on?VL.linee!='spente':stato.curve,GIRO={poche:'spente',spente:'fitte',fitte:'poche'};
 function lineeVolo(v){VL.linee=v;U.uCurve.value=+curveSu();$('#linee').textContent='Linee: '+(v=='poche'?'100 m':v);tocca()}
-// velocità: cursore, rotella e tasti agiscono sullo stesso moltiplicatore, da ×0,15 a ×6
-function velocita(m,daCursore){VL.molt=Math.min(6,Math.max(.15,m));if(Math.abs(VL.molt-1)<.04)VL.molt=1;const l=Math.log(VL.molt);if(!daCursore)$('#vr').value=Math.round(100*l/(l<0?-Math.log(.15):Math.log(6)));$('#vx').textContent='×'+VL.molt.toLocaleString('it',{maximumFractionDigits:VL.molt<1?2:1})}
-$('#vr').oninput=e=>{const v=e.target.value/100;velocita(Math.exp(v*(v<0?-Math.log(.15):Math.log(6))),true)};$('#linee').onclick=e=>{lineeVolo(GIRO[VL.linee]);e.target.blur()};
+// velocità: cursore, rotella e tasti agiscono sullo stesso moltiplicatore, da ×0,05 a ×4
+function velocita(m,daCursore){VL.molt=Math.min(4,Math.max(.05,m));if(Math.abs(VL.molt-1)<.04)VL.molt=1;const l=Math.log(VL.molt);if(!daCursore)$('#vr').value=Math.round(100*l/(l<0?-Math.log(.05):Math.log(4)));$('#vx').textContent='×'+VL.molt.toLocaleString('it',{maximumFractionDigits:VL.molt<1?2:1})}
+$('#vr').oninput=e=>{const v=e.target.value/100;velocita(Math.exp(v*(v<0?-Math.log(.05):Math.log(4))),true)};$('#linee').onclick=e=>{lineeVolo(GIRO[VL.linee]);e.target.blur()};
 const distVista=()=>VL.on?Math.max(60,aTerra()*2.2):cam.position.distanceTo(ctl.target);
 const aggancia=()=>{try{const q=canvas.requestPointerLock();q&&q.catch&&q.catch(()=>{})}catch(e){}};
 function decolla(){if(VL.on)return;ferma();document.activeElement?.blur?.();
@@ -317,7 +319,7 @@ const lev={m:[0,0],g:[0,0]};for(const[id,k]of[['#lm','m'],['#lg','g']]){const e=
 for(const[id,c]of[['#su','su'],['#giu','giu']]){const e=$(id);e.addEventListener('pointerdown',ev=>{VL.k.add(c);ev.preventDefault()});for(const n of['pointerup','pointercancel','pointerleave'])e.addEventListener(n,()=>VL.k.delete(c))}
 const curva=v=>Math.sign(v)*v*v;
 const vv=new T.Vector3(),av=new T.Vector3(),lt=new T.Vector3();
-function pilota(n){const dt=Math.min(.1,VL.t?(n-VL.t)/1000:0);VL.t=n;const p=cam.position,h=Math.max(0,aTerra()),k=VL.k,base=Math.min(1400,Math.max(22,h*.42))*VL.molt*(k.has('turbo')?3:1);
+function pilota(n){const dt=Math.min(.1,VL.t?(n-VL.t)/1000:0);VL.t=n;const p=cam.position,h=Math.max(0,aTerra()),k=VL.k,base=Math.min(1400,Math.max(22,h*.42))*3.8*VL.molt*(k.has('turbo')?3:1);
  if(lev.g[0]||lev.g[1]){VL.yaw-=curva(lev.g[0])*1.5*dt;VL.pitch=Math.max(-1.5,Math.min(1.5,VL.pitch-curva(lev.g[1])*1.1*dt));tocca()}
  av.set(-Math.sin(VL.yaw)*Math.cos(VL.pitch),Math.sin(VL.pitch),-Math.cos(VL.yaw)*Math.cos(VL.pitch));lt.set(Math.cos(VL.yaw),0,-Math.sin(VL.yaw));vv.set(0,0,0);
  vv.addScaledVector(av,k.has('av')-k.has('in')).addScaledVector(lt,k.has('dx')-k.has('sx'));vv.y+=k.has('su')-k.has('giu');vv.addScaledVector(av,-lev.m[1]).addScaledVector(lt,lev.m[0]);if(vv.lengthSq()>1)vv.normalize();vv.multiplyScalar(base);
@@ -366,7 +368,90 @@ function incontra(){if(!NAT.on||NAT.giro)return;cam.updateMatrixWorld();const f=
  H=2*D*Math.tan(cam.fov*Math.PI/360),W=H*cam.aspect,len=W*(cam.aspect<1?.5:.27),b=cam.position.clone().addScaledVector(f,D).addScaledVector(su,H*(VL.on?.27:.16));NAT.verso*=-1;
  const c=r.multiplyScalar(NAT.verso),v=new T.Vector3(-f.x,0,-f.z).normalize().multiplyScalar(.22);NAT.giro={t:0,b,c:c.add(v).normalize(),amp:W*.5+len*1.3,s:len/LUNGO,len};babbo.G.scale.setScalar(NAT.giro.s);tocca()}
 const DUR=15;
-function natale(n){if(!NAT.on)return;tempo(n);const dt=Math.min(.1,NAT.t?(n-NAT.t)/1000:0);NAT.t=n;
+/* ---------- lucine di Natale sui bordi della chiesa di San Michele ---------- */
+const lucine=(()=>{const P=[],F=[],y0=quota(...SM(-2,5)),W=8.4,w=3.4,x=w/2,ct=W+x;
+ const filo=(a,b,passo=.38)=>{const l=Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2]),n=Math.max(1,Math.round(l/passo));for(let k=0;k<=n;k++){const f=k/n,q=SM(a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f);P.push(q[0]-9600,y0+a[2]+(b[2]-a[2])*f,q[1]-14720);F.push(P.length*2.399%6.283)}};
+ // facciata: spigoli e spioventi
+ const o=-.42;filo([o,0,.2],[o,0,8.7]);filo([o,W-.05,.2],[o,W-.05,8.7]);filo([o,-.4,8.75],[o,W/2,11.75]);filo([o,W/2,11.75],[o,W+.3,8.75]);
+ // campanile: quattro spigoli, cornicione, parapetto, costoloni della guglia
+ const e=.14;for(const[s,t]of[[-e,W-e],[-e,W+w+e],[w+e,W-e],[w+e,W+w+e]])filo([s,t,.2],[s,t,15.9]);
+ const giro=(d,h)=>{const q=[[-d,W-d],[-d,W+w+d],[w+d,W+w+d],[w+d,W-d]];q.forEach((a,k)=>filo([...a,h],[...q[(k+1)%4],h]))};giro(.5,16.4);giro(.18,17.6);
+ for(let k=0;k<8;k++){const g=(k+.5)*Math.PI/4;filo([x+1.42*Math.cos(g),ct+1.42*Math.sin(g),17.7],[x+.1*Math.cos(g),ct+.1*Math.sin(g),23.3])}
+ // croce in cima
+ filo([x,ct,23.4],[x,ct,24.85],.18);filo([x,ct-.42,24.28],[x,ct+.42,24.28],.16);
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('fase',new T.Float32BufferAttribute(F,1));
+ const m=new T.Points(g,new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{...U,uT:{value:0},uPx:{value:900}},
+  vertexShader:`${comune} attribute float fase;uniform float uT,uPx;varying float vL;void main(){vec3 q=vec3(position.x,position.y*uEx,position.z);vec3 v=uCam-q;float d=length(v);q+=v/d*min(.3,d*.2);gl_Position=projectionMatrix*viewMatrix*vec4(q,1.);float s=mix(.42,.8,1.-uGiorno)*uPx/d;gl_PointSize=clamp(s,3.,60.);vL=(.78+.22*sin(uT*2.6+fase*3.))*min(1.,mix(.45,1.,s/3.))*smoothstep(6000.,3500.,d);}`,
+  fragmentShader:`uniform float uGiorno;varying float vL;void main(){float r=length(gl_PointCoord-.5)*2.;if(r>1.)discard;float nu=1.-smoothstep(.22,.42,r),al=pow(1.-r,2.)*mix(.75,.5,uGiorno);gl_FragColor=vec4(mix(vec3(1.,.66,.2),vec3(1.,.96,.8),nu),max(nu,al)*vL);}`}));
+ m.frustumCulled=false;m.visible=false;m.renderOrder=5;S.add(m);const c=SM(1.7,ct),id=Math.floor(c[0]/TS)+Math.floor(c[1]/TS)*NX;
+ let ult=0;return{m,n:F.length,passo:n=>{const casa=tasselli[id]&&tasselli[id].casa,d=Math.hypot(cam.position.x-c[0]+9600,cam.position.z-c[1]+14720,cam.position.y-y0*U.uEx.value);m.visible=NAT.on&&!!casa&&casa.visible&&d<6000;if(!m.visible)return;
+  m.material.uniforms.uT.value=n/1000%1000;m.material.uniforms.uPx.value=R.domElement.height/2/Math.tan(cam.fov*Math.PI/360);if(d<1200&&sporco<=0&&n-ult>62){ult=n;sporco=1;soloCielo=true}}}})();
+/* ---------- presepe sul piazzale di San Michele, solo nell'edizione natalizia ---------- */
+// assi locali: x verso destra di chi guarda la chiesa, y in alto, z verso chi guarda
+const presepe=(()=>{const P=[],N=[],K=[],V=T.Vector3,M4=T.Matrix4,ME=(x,y,z,rx=0,ry=0,rz=0,sx=1,sy=sx,sz=sx)=>new M4().compose(new V(x,y,z),new T.Quaternion().setFromEuler(new T.Euler(rx,ry,rz,'YXZ')),new V(sx,sy,sz));
+ const B=new T.BoxGeometry(1,1,1),O=new T.SphereGeometry(1,16,12),Y=new T.CylinderGeometry(1,1,1,10),Q=new T.ConeGeometry(1,1,12),CAL=new T.SphereGeometry(1,16,10,0,6.2832,0,1.75),AN=new T.TorusGeometry(1,.09,6,24);
+ // tipo: 0 normale, 1 prende la neve, 2 luminoso
+ const metti=(g0,col,m,tipo=0)=>{const g=g0.index?g0.toNonIndexed():g0.clone();g.applyMatrix4(m);P.push(...g.attributes.position.array);N.push(...g.attributes.normal.array);const c=[(col>>16)/255,(col>>8&255)/255,(col&255)/255+2*tipo];for(let k=0;k<g.attributes.position.count;k++)K.push(...c)};
+ const tornio=(L,a=0,b=6.2832)=>new T.LatheGeometry(L.map(q=>new T.Vector2(...q)),22,a,b);
+ const PELLE=0xe8b892,ORO=0xe9b840,LEGNO=0x6f4a2b,LEG2=0x54361f,PAGLIA=0xd9b45c;
+ // tra due punti
+ const asta=(p,a,b,r,col,tipo)=>{const A=new V(...a),D=new V(...b).sub(A),l=D.length();metti(Y,col,p.clone().multiply(new M4().compose(A.addScaledVector(D,.5),new T.Quaternion().setFromUnitVectors(new V(0,1,0),D.divideScalar(l)),new V(r,l,r))),tipo)};
+ const veste0=tornio([[.33,0],[.30,.12],[.25,.55],[.21,.88],[.20,1],[.225,1.2],[.2,1.34],[.1,1.42],[.065,1.47]]),inG=tornio([[.40,0],[.37,.1],[.3,.3],[.23,.5],[.225,.72],[.2,.86],[.1,.94],[.065,.99]]);
+ // il mantello lascia aperto il davanti (z positivo)
+ const man0=tornio([[.40,.03],[.36,.3],[.31,.7],[.27,1.05],[.265,1.24],[.22,1.38],[.1,1.46]],.62,5.04),manG=tornio([[.52,.02],[.45,.14],[.35,.4],[.27,.62],[.265,.76],[.22,.9],[.1,.98]],.62,5.04);
+ const pers=(x,z,ry,o)=>{const p=ME(x,o.y||0,z,0,ry,0,o.s||1),f=(...a)=>p.clone().multiply(ME(...a)),g=o.ginocchio,sp=g?.84:1.32,te=g?1.1:1.6;
+  metti(g?inG:veste0,o.veste,p);if(o.manto)metti(g?manG:man0,o.manto,p);
+  metti(O,PELLE,f(0,te,.03,.12,0,0,.1,.13,.108));metti(O,PELLE,f(0,te-.02,.135,0,0,0,.018,.025,.022));
+  for(const q of[-1,1])metti(O,0x2a2019,f(q*.036,te+.02,.124,0,0,0,.011));
+  if(o.capelli)metti(CAL,o.capelli,f(0,te+.022,.005,-.55,0,0,.117,.13,.122));
+  if(o.barba)metti(O,o.barba,f(0,te-.085,.085,.2,0,0,.07,.085,.055));
+  if(o.velo){metti(CAL,o.velo,f(0,te+.02,-.004,-.62,0,0,.135,.15,.145));metti(tornio([[.13,.12],[.17,0],[.235,-.2],[.27,-.34]],.75,4.78),o.velo,f(0,te-.05,-.01))}
+  if(o.cappello){metti(Q,o.cappello,f(0,te+.14,-.01,-.1,0,0,.12,.13,.12));metti(Y,o.cappello,f(0,te+.085,0,-.1,0,0,.2,.02,.2))}
+  if(o.corona){metti(new T.CylinderGeometry(1,.9,1,12,1,true),ORO,f(0,te+.13,0,0,0,0,.115,.09,.115));for(let k=0;k<6;k++)metti(Q,ORO,f(.11*Math.cos(k*1.047),te+.2,.11*Math.sin(k*1.047),0,0,0,.028,.07,.028))}
+  if(o.turbante){metti(O,o.turbante,f(0,te+.1,-.01,0,0,0,.145,.085,.14));metti(O,ORO,f(0,te+.12,.13,0,0,0,.025))}
+  if(o.aureola)metti(AN,0xffdf86,f(0,te+.05,-.12,0,0,0,.2),2);
+  const man=o.mani||[0,sp-.2,.29];for(const q of[-1,1]){const sx=o.bastone&&q>0?[.3,sp-.18,.22]:[man[0]+q*.028,man[1],man[2]],go=[q*.27,sp-.24,.08];asta(p,[q*.19,sp-.02,0],go,.062,o.manto||o.veste);metti(O,o.manto||o.veste,p.clone().multiply(ME(...go,0,0,0,.062)));asta(p,go,sx,.05,o.veste);metti(O,PELLE,p.clone().multiply(ME(...sx,0,0,0,.042)))}
+  if(o.bastone){asta(p,[.3,0,.24],[.3,1.75,.22],.018,LEG2);if(o.uncino)metti(new T.TorusGeometry(.09,.018,6,14,3.6),LEG2,f(.21,1.75,.22))}
+  if(o.dono){metti(o.dono==2?O:o.dono==3?Y:B,ORO,f(0,sp-.12,.33,0,0,0,o.dono==1?.2:.075,o.dono==1?.13:.12,o.dono==1?.14:.075));metti(Q,ORO,f(0,sp+.02,.33,0,0,0,.06,.09,.06))}
+  if(o.ali)for(const q of[-1,1]){metti(O,0xfaf6ea,f(q*.34,1.35,-.2,.1,q*.5,q*-.75,.15,.5,.035));metti(O,0xf1e8d2,f(q*.3,1.08,-.2,.1,q*.5,q*-.45,.12,.42,.03))}};
+ // base di terra e paglia
+ metti(new T.CylinderGeometry(1,1.75,1,40),0x6d5a42,ME(0,-.92,.6,0,0,0,5.4,2,3.5),1);metti(Y,PAGLIA,ME(0,.085,0,0,0,0,2.15,.03,1.45));
+ // capanna
+ for(const x of[-2.1,2.1])for(const z of[-1.35,1.25])asta(ME(0,0,0),[x,0,z],[x,2.55,z],.085,LEGNO);
+ for(const z of[-1.35,1.25]){asta(ME(0,0,0),[-2.35,2.52,z],[2.35,2.52,z],.075,LEGNO);asta(ME(0,0,0),[0,2.5,z],[0,3.6,z],.06,LEGNO);for(const q of[-1,1])asta(ME(0,0,0),[q*2.55,2.36,z],[0,3.68,z],.07,LEGNO)}
+ for(let k=0;k<14;k++)metti(B,k%2?LEGNO:0x7a5433,ME(-2+k*.308,1.28,-1.4,0,0,0,.29,2.5,.05));
+ for(const q of[-1,1]){for(let k=0;k<5;k++)metti(B,k%2?LEGNO:0x7a5433,ME(q*2.1,.3+k*.31,-.55,0,0,0,.05,.29,1.6));metti(B,PAGLIA,ME(q*1.36,3.1,-.05,0,0,-q*.477,3.1,.13,3.1),1)}
+ // mangiatoia con il Bambino
+ {const p=ME(0,0,.42);for(const z of[-.3,.3])for(const q of[-1,1])asta(p,[-q*.3,0,z],[q*.3,.62,z],.028,LEG2);for(const q of[-1,1])metti(B,LEGNO,p.clone().multiply(ME(q*.2,.46,0,0,0,-q*.75,.03,.36,.86)));metti(O,PAGLIA,p.clone().multiply(ME(0,.5,0,0,0,0,.27,.1,.46)));
+  metti(O,0xfbf8f0,p.clone().multiply(ME(0,.62,.06,.12,0,0,.115,.085,.25)));metti(O,PELLE,p.clone().multiply(ME(0,.69,-.23,0,0,0,.085)));metti(CAL,0x8a5c34,p.clone().multiply(ME(0,.695,-.24,-1.3,0,0,.088)));for(const q of[-1,1])asta(p,[q*.09,.67,-.08],[q*.2,.78,.02],.024,PELLE);metti(AN,0xffdf86,p.clone().multiply(ME(0,.74,-.3,-.5,0,0,.15)),2)}
+ pers(-.82,.35,.95,{ginocchio:1,veste:0xc9566a,manto:0x2f5fa8,velo:0xf4f1ea,aureola:1});
+ pers(.88,.12,-.75,{veste:0x8c6a3c,manto:0x6b4023,capelli:0x5a3a22,barba:0x5a3a22,bastone:1,aureola:1});
+ // bue e asinello accucciati
+ const bestia=(x,z,ry,c,asino)=>{const p=ME(x,.1,z,0,ry,0),f=(...a)=>p.clone().multiply(ME(...a)),mu=asino?0xd8cfc2:0xd9b99a;metti(O,c,f(0,.38,-.35,0,0,0,.34,.36,.68));metti(O,c,f(0,.62,.22,-.6,0,0,.19,.24,.38));metti(O,c,f(0,.86,.52,.35,0,0,asino?.13:.17,asino?.15:.17,.27));metti(O,mu,f(0,.78,.74,.35,0,0,asino?.09:.125,.095,.1));
+  for(const q of[-1,1]){metti(O,0x1d1713,f(q*(asino?.115:.15),.93,.55,0,0,0,.022));asino?metti(O,c,f(q*.09,1.13,.36,-.2,0,-q*.22,.045,.2,.03)):(metti(O,c,f(q*.24,.94,.38,0,0,q*-.3,.11,.05,.04)),metti(Q,0xe8dcc0,f(q*.17,1.06,.38,0,0,-q*.7,.04,.24,.04)));metti(O,c,f(q*.22,.1,.3,0,q*.15,0,.075,.08,.3))}
+  if(asino)metti(B,0x3b322c,f(0,.92,.18,-.6,0,0,.05,.16,.42))};
+ bestia(-1.35,-.62,.55,0x9a6440,false);bestia(1.4,-.62,-.55,0x8b8580,true);
+ // pastori e pecore a sinistra
+ pers(-2.95,1.35,1.0,{veste:0x7d6a4a,manto:0x4d5b3a,capelli:0x3c2a1c,barba:0x3c2a1c,cappello:0x6e5232,bastone:1,uncino:1});
+ pers(-2.15,2.35,1.9,{ginocchio:1,veste:0xa58c62,manto:0x7a3f2a,capelli:0x7a5a38});
+ const pecora=(x,z,ry,s=1)=>{const p=ME(x,.08,z,0,ry,0,s),f=(...a)=>p.clone().multiply(ME(...a));metti(O,0xf0eadc,f(0,.42,0,0,0,0,.2,.2,.32));for(let k=0;k<9;k++)metti(O,k%2?0xf6f1e6:0xe6dfcf,f(.13*Math.sin(k*2.4),.46+.07*Math.cos(k*1.7),-.24+k*.06,0,0,0,.11));metti(O,0x4a3f38,f(0,.55,.37,.4,0,0,.072,.085,.12));for(const a of[-1,1]){metti(O,0x4a3f38,f(a*.09,.58,.33,0,0,a*-.5,.05,.022,.03));for(const b of[-.18,.18])asta(p,[a*.1,0,b],[a*.1,.3,b],.028,0x4a3f38)}};
+ pecora(-3.75,1.75,1.2);pecora(-3.3,2.55,1.9,.95);pecora(-1.55,1.95,2.3,.62);pecora(-4.15,.75,.7,.9);
+ // Re Magi a destra
+ pers(1.75,2.2,-2.0,{ginocchio:1,veste:0xe2d2a4,manto:0x9c1f2e,capelli:0xe8e4da,barba:0xe8e4da,corona:1,dono:1});
+ pers(2.75,1.75,-1.45,{veste:0x3b7a57,manto:0x5b2f7d,capelli:0x5a3820,barba:0x5a3820,corona:1,dono:2});
+ pers(3.65,1.25,-1.2,{veste:0xd98f2b,manto:0x1f5f7a,turbante:0xf3efe4,barba:0x1d1511,dono:3});
+ // angelo sul colmo e stella cometa
+ pers(0,1.15,0,{y:3.35,s:.8,veste:0xf5f0e2,capelli:0xd8a84e,aureola:1,ali:1});
+ {const f=(...a)=>ME(0,6,.9).multiply(ME(...a));for(let k=0;k<8;k++){const a=k*Math.PI/4;metti(Q,0xffe89a,f(-Math.sin(a)*.3,Math.cos(a)*.3,0,0,0,a,.1,k%2?.5:.85,.05),2)}metti(O,0xfff6cf,f(0,0,0,0,0,0,.2,.2,.1),2);for(let k=0;k<5;k++)metti(Q,0xffd36a,f(1.05+k*.09,.42+(k-2)*.17,-.02,0,0,-1.2-(k-2)*.11,.085,2-Math.abs(k-2)*.35,.03),2)}
+ const g=new T.BufferGeometry();for(const[n,a]of[['position',P],['normal',N],['color',K]])g.setAttribute(n,new T.Float32BufferAttribute(a,3));
+ const m=new T.Mesh(g,new T.ShaderMaterial({side:T.DoubleSide,uniforms:{...U,uT:{value:0}},vertexShader:`${comune} attribute vec3 color;varying vec3 vC,vN,vP;void main(){vC=color;vP=position;vN=mat3(modelMatrix)*normal;vec4 q=modelMatrix*vec4(position,1.);vW=q.xyz;gl_Position=projectionMatrix*viewMatrix*q;}`,
+  fragmentShader:`${comune} uniform float uT;varying vec3 vC,vN,vP;void main(){float tp=floor(vC.b*.5+.01);vec3 c=vC-vec3(0.,0.,2.*tp);vec3 n=normalize(vN);if(!gl_FrontFacing)n=-n;if(tp>1.5){gl_FragColor=vec4(c*mix(.93+.07*sin(uT*2.),1.,uGiorno),1.);return;}
+   if(tp>.5)c=mix(c,vec3(.97,.98,1.),step(.3,n.y)*.92);float l=max(0.,dot(n,uSole));vec3 r=aria(c*(.6+.5*l+.08*n.y));vec3 L=vec3(0.,2.1,1.5)-vP;float d=length(L);r+=c*vec3(1.,.78,.47)*(1.-uGiorno)*(.62+.38*n.y)*1.15/(1.+d*d*.09);gl_FragColor=vec4(min(r,vec3(1.)),1.);}`}));
+ const s=-9,t=5.4,c=SM(s,t),y=Math.max(...[[0,0],[-3,-4],[3,-4],[-3,4],[3,4]].map(q=>quota(...SM(s+q[0],t+q[1]))))+.05;
+ m.matrixAutoUpdate=false;m.frustumCulled=false;m.visible=false;S.add(m);const k=1.3;let ue=0;
+ const posa=()=>{ue=U.uEx.value;m.matrix.makeBasis(new V(.471*k,0,.882*k),new V(0,k,0),new V(-.882*k,0,.471*k)).setPosition(c[0]-9600,y*ue,c[1]-14720);m.matrixWorldNeedsUpdate=true};posa();
+ return{m,c,y,tri:P.length/9,passo:n=>{const d=Math.hypot(cam.position.x-c[0]+9600,cam.position.y-y*U.uEx.value,cam.position.z-c[1]+14720);m.visible=NAT.on&&d<2500;if(m.visible){if(ue!=U.uEx.value)posa();m.material.uniforms.uT.value=n/1000%1000}}}})();
+function natale(n){if(!NAT.on)return;tempo(n);lucine.passo(n);presepe.passo(n);musica(n);const dt=Math.min(.1,NAT.t?(n-NAT.t)/1000:0);NAT.t=n;
  if(!NAT.prossimo)NAT.prossimo=n+7000;if(n>NAT.prossimo&&!NAT.giro)incontra();
  const g=NAT.giro;if(g){g.t+=dt/DUR;const k=g.t*2-1,G=babbo.G,s=g.s,x=g.b.clone().addScaledVector(g.c,k*g.amp);x.y+=Math.sin(g.t*9)*g.len*.05+g.len*.1*(1-k*k);const X=x.x+9600,Z=x.z+14720;if(dentro(X,Z)){const m=quota(X,Z)*stato.ex+g.len*.12;if(x.y<m)x.y=m}
   G.position.copy(x).addScaledVector(g.c,-g.len*.5);G.rotation.set(0,Math.atan2(-g.c.z,g.c.x),Math.cos(g.t*9)*.07,'YXZ');G.visible=true;
@@ -393,17 +478,39 @@ function componi(){const o=new Float32Array(HZ*15),M=[[76,1],[76,1],[76,2],[76,1
  let mx=0;for(const v of o)mx=Math.max(mx,Math.abs(v));for(let i=0;i<o.length;i++)o[i]*=.8/mx*Math.min(1,i/HZ/.3,(o.length-i)/HZ/.6);return o}
 const SUO={ctx:null,buf:null,src:null,vol:null,pan:null,on:true};
 // i telefoni permettono l'audio solo dopo un tocco: al primo gesto si prepara tutto
-function sblocca(){if(!NAT.on||!SUO.on)return;try{if(!SUO.ctx){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const c=SUO.ctx=new A();SUO.vol=c.createGain();SUO.vol.gain.value=0;SUO.pan=c.createStereoPanner?.();if(SUO.pan)SUO.vol.connect(SUO.pan).connect(c.destination);else SUO.vol.connect(c.destination);
+function sblocca(){if(!NAT.on||!(SUO.on||MUS.on))return;try{if(!SUO.ctx){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const c=SUO.ctx=new A();SUO.vol=c.createGain();SUO.vol.gain.value=0;SUO.pan=c.createStereoPanner?.();if(SUO.pan)SUO.vol.connect(SUO.pan).connect(c.destination);else SUO.vol.connect(c.destination);
   setTimeout(()=>{const d=componi(),b=c.createBuffer(1,d.length,HZ);b.getChannelData(0).set(d);SUO.buf=b},50)}
  if(SUO.ctx.state!='running'&&!document.hidden)SUO.ctx.resume().catch(()=>{})}catch(e){}}
 for(const e of['pointerup','touchend','click','keydown'])addEventListener(e,sblocca,{capture:true,passive:true});
-document.addEventListener('visibilitychange',()=>{if(!SUO.ctx)return;if(document.hidden)SUO.ctx.suspend();else if(NAT.on&&SUO.on)SUO.ctx.resume().catch(()=>{})});
+document.addEventListener('visibilitychange',()=>{if(!SUO.ctx)return;if(document.hidden)SUO.ctx.suspend();else if(NAT.on&&(SUO.on||MUS.on))SUO.ctx.resume().catch(()=>{})});
 function zitto(){if(SUO.src){try{SUO.src.stop()}catch(e){}SUO.src=null}}
 function suona(g){if(!SUO.on||!SUO.buf||SUO.ctx.state!='running')return;const c=SUO.ctx;if(!SUO.src&&!g.suonato){g.suonato=true;const s=SUO.src=c.createBufferSource();s.buffer=SUO.buf;s.connect(SUO.vol);s.onended=()=>{if(SUO.src==s)SUO.src=null};s.start(0,Math.min(14.5,g.t*DUR))}
  // più forte quando la slitta è vicina al centro, e dal lato in cui si trova
  nv.copy(babbo.G.position).project(cam);const x=nv.z<1?nv.x:Math.sign(nv.x)*-1.5;SUO.vol.gain.setTargetAtTime(.9*Math.max(.22,1-Math.abs(x)*.55),c.currentTime,.12);SUO.pan?.pan.setTargetAtTime(Math.max(-.7,Math.min(.7,x*.6)),c.currentTime,.12)}
 $('#suono').onchange=e=>{SUO.on=e.target.checked;try{localStorage.setItem('vc-suono',+SUO.on)}catch(_){}if(SUO.on)sblocca();else zitto()};
 try{if(localStorage.getItem('vc-suono')=='0'){SUO.on=false;$('#suono').checked=false}}catch(e){}
+/* ---------- musica di sottofondo: carillon di campanelline, melodie tradizionali di pubblico dominio, sintetizzate qui ---------- */
+// Stille Nacht (Gruber, 1818), Adeste fideles (Settecento), Deck the Halls (aria gallese): gradi in semitoni dal do, durata in tempi
+const BRANI=[
+ {b:.62,d:67,m:'7 1.5 9 .5 7 1 4 3 7 1.5 9 .5 7 1 4 3 14 2 14 1 11 3 12 2 12 1 7 3 9 2 9 1 12 1.5 11 .5 9 1 7 1.5 9 .5 7 1 4 3 9 2 9 1 12 1.5 11 .5 9 1 7 1.5 9 .5 7 1 4 3 14 2 14 1 17 1.5 14 .5 11 1 12 3 16 3 12 1.5 7 .5 4 1 7 1.5 5 .5 2 1 0 6',a:'CCCCGGCCFFCCFFCCGGCCCGCC'},
+ {b:.5,d:72,m:'0 1 0 2 -5 1 0 1 2 2 -5 2 4 1 2 1 4 1 5 1 4 2 2 1 0 1 0 2 -1 1 -3 1 -1 1 0 1 2 1 4 1 -1 2 -3 1.5 -5 .5 -5 4 7 2 5 1 4 1 5 2 4 2 2 1 4 1 0 1 2 1 -1 1.5 -3 .5 -5 1 0 1 0 1 -1 1 0 1 2 1 0 2 -5 1 4 1 4 1 2 1 4 1 5 1 4 2 2 1 4 1 5 1 4 1 2 1 0 1 -1 2 0 1 5 1 4 2 2 1.5 0 .5 0 4'},
+ {b:.36,d:72,m:'7 1.5 5 .5 4 1 2 1 0 1 2 1 4 1 0 1 2 .5 4 .5 5 .5 2 .5 4 1.5 2 .5 0 1 -1 1 0 2 7 1.5 5 .5 4 1 2 1 0 1 2 1 4 1 0 1 2 .5 4 .5 5 .5 2 .5 4 1.5 2 .5 0 1 -1 1 0 2 2 1.5 4 .5 5 1 2 1 4 1.5 5 .5 7 1 2 1 4 .5 6 .5 7 1 9 .5 11 .5 12 1 11 1 9 1 7 2 7 1.5 5 .5 4 1 2 1 0 1 2 1 4 1 0 1 9 .5 9 .5 9 .5 9 .5 7 1.5 5 .5 4 1 2 1 0 3'}];
+const HM=22050;
+function carillon(k){const B=BRANI[k],q=B.m.split(' ').map(Number),L=[];let t=.5;for(let i=0;i<q.length;i+=2){L.push([t,B.d+q[i]]);t+=q[i+1]*B.b}const o=new Float32Array(Math.ceil((t+2.5)*HM)),fine=t;
+ const nota=(t0,n,v,d,P)=>{const a=Math.round(t0*HM),f=440*2**((n-69)/12);for(const[m,g,j]of P){const w=2*Math.PI*f*m/HM;if(w>2.9)continue;const N=Math.min(o.length-a,Math.round(d*j*5*HM)),dec=Math.exp(-1/(d*j*HM)),r=2*Math.cos(w);let e=v*g,y1=0,y2=-Math.sin(w);for(let i=0;i<N;i++){o[a+i]+=y1*e*(i<50?i/50:1);e*=dec;const y=r*y1-y2;y2=y1;y1=y}}};
+ for(const[a,n]of L)nota(a,n,.3,.55,[[1,1,1],[3,.16,.4],[5.4,.07,.2]]);
+ if(B.a)[...B.a].forEach((c,i)=>({C:[-12,-5,-8],F:[-7,0,-3],G:[-5,2,-1]})[c].forEach((g,j)=>nota(.5+(i*3+j)*B.b,B.d+g,.075,.5,[[1,1,1]])));
+ let s=11+k;const caso=()=>(s=s*16807%2147483647)/2147483647;for(let x=.5;x<fine;x+=B.b*(k?1:1.5))for(let j=0;j<3;j++)nota(x+caso()*.02,103+caso()*10,.012,.05,[[1,1,1]]);
+ let mx=0;for(const v of o)mx=Math.max(mx,Math.abs(v));for(let i=0;i<o.length;i++)o[i]*=.8/mx*Math.min(1,(o.length-i)/HM/1.2);return{o,L}}
+const MUS={on:true,src:null,g:null,k:0,poi:0,buf:[],fa:false};
+function fermaMusica(s=.5){const q=MUS.src,g=MUS.g;MUS.src=null;if(!q)return;const t=SUO.ctx.currentTime;try{g.gain.setTargetAtTime(0,t,s/4);q.stop(t+s)}catch(e){}}
+// tace mentre passa Babbo Natale con le sue campanelle, poi riprende dal brano seguente
+function musica(n){if(!MUS.on||!SUO.ctx||SUO.ctx.state!='running'){if(MUS.src&&!MUS.on)fermaMusica();return}
+ if(SUO.on&&(NAT.giro||SUO.src)){if(MUS.src){fermaMusica();MUS.k=(MUS.k+1)%BRANI.length}MUS.poi=n+1500;return}
+ if(MUS.src||n<MUS.poi)return;const k=MUS.k;if(!MUS.buf[k]){if(!MUS.fa){MUS.fa=true;setTimeout(()=>{const d=carillon(k).o,b=SUO.ctx.createBuffer(1,d.length,HM);b.getChannelData(0).set(d);MUS.buf[k]=b;MUS.fa=false},30)}return}
+ const c=SUO.ctx,s=MUS.src=c.createBufferSource(),g=MUS.g=c.createGain();g.gain.value=.17;s.buffer=MUS.buf[k];s.connect(g).connect(c.destination);s.onended=()=>{if(MUS.src==s){MUS.src=null;MUS.k=(k+1)%BRANI.length;MUS.poi=performance.now()+2500}};s.start()}
+$('#musica').onchange=e=>{MUS.on=e.target.checked;try{localStorage.setItem('vc-musica',+MUS.on)}catch(_){}if(MUS.on)sblocca();else fermaMusica(.3)};
+try{if(localStorage.getItem('vc-musica')=='0'){MUS.on=false;$('#musica').checked=false}}catch(e){}
 /* ---------- giorno e notte: un ciclo intero ogni 3 minuti ---------- */
 const CICLO=180000,GIO=.55,gr=Math.PI/180,versoCielo=(az,el,v)=>v.set(Math.sin(az*gr)*Math.cos(el*gr),Math.sin(el*gr),-Math.cos(az*gr)*Math.cos(el*gr));
 const SOLE0=U.uSole.value.clone(),lS=new T.Vector3(),lL=new T.Vector3();Object.assign(NAT,{ciclo:true,fase:.1,tc:0,c:0});
@@ -420,10 +527,10 @@ function cieloFisso(){U.uGiorno.value=1;U.uTram.value=0;U.uAstri.value=0;U.uSole
 function tempo(n){if(!NAT.ciclo)return;const dt=NAT.tc?Math.min(200,n-NAT.tc):0;NAT.tc=n;NAT.fase=(NAT.fase+dt/CICLO)%1;if(sporco<=0&&n-NAT.c<62)return;NAT.c=n;luce(NAT.fase);stelle.material.uniforms.uT.value=n/1000%1000;if(sporco<=0){sporco=1;soloCielo=true}}
 $('#ciclo').onchange=e=>{NAT.ciclo=e.target.checked;NAT.tc=0;try{localStorage.setItem('vc-ciclo',+NAT.ciclo)}catch(_){}if(!NAT.ciclo)cieloFisso();tocca()};
 try{if(localStorage.getItem('vc-ciclo')=='0'){NAT.ciclo=false;$('#ciclo').checked=false}}catch(e){}
-function festa(v,ricorda){NAT.on=v;NAT.t=0;NAT.prossimo=0;U.uNeve.value=+v;nc.style.display=v?'block':'none';$('#natale').checked=v;$('#chiama').hidden=$('#rigasuono').hidden=$('#rigaciclo').hidden=!v;NAT.tc=0;if(!v){zitto();cieloFisso();NAT.giro=null;NAT.scia=[];babbo.G.visible=false}if(ricorda)try{localStorage.setItem('vc-natale',+v)}catch(e){}tocca()}
+function festa(v,ricorda){NAT.on=v;NAT.t=0;NAT.prossimo=0;U.uNeve.value=+v;nc.style.display=v?'block':'none';$('#natale').checked=v;$('#alpresepe').hidden=$('#chiama').hidden=$('#rigamusica').hidden=$('#rigasuono').hidden=$('#rigaciclo').hidden=!v;NAT.tc=0;if(!v){zitto();fermaMusica();cieloFisso();NAT.giro=null;NAT.scia=[];babbo.G.visible=false;lucine.m.visible=presepe.m.visible=false}if(ricorda)try{localStorage.setItem('vc-natale',+v)}catch(e){}tocca()}
 $('#natale').onchange=e=>festa(e.target.checked,true);$('#chiama').onclick=()=>{document.body.classList.remove('aperto');incontra()};
 // dall'8 dicembre all'Epifania parte da sola, salvo scelta diversa di chi la usa
 {let v=null;try{v=localStorage.getItem('vc-natale')}catch(e){}const o=new Date(),g=(o.getMonth()+1)*100+o.getDate();festa(v!=null?v=='1':(g>=1208||g<=106)&&!matchMedia('(prefers-reduced-motion:reduce)').matches)}
 {const t=W3(8300,15900),a=-34*Math.PI/180,b=42*Math.PI/180;ctl.target.copy(t);cam.position.copy(t).add(new T.Vector3(Math.sin(a)*Math.cos(b),Math.sin(b),Math.cos(a)*Math.cos(b)).multiplyScalar(32000))}
-window.__vista={SM,luce,stelle,SUO,componi,L:VL,NAT,festa,incontra,babbo,U,lev,posto,trovami,decolla,atterra,vai,VISTE,quota,cam,ctl,R,stato,tasselli,colpisci,volo,E2,punti,tocca,occupato:()=>incarico,fermo:()=>!anim&&!incarico&&sporco<=0};
+window.__vista={SM,MUS,BRANI,carillon,presepe,lucine,luce,stelle,SUO,componi,L:VL,NAT,festa,incontra,babbo,U,lev,posto,trovami,decolla,atterra,vai,VISTE,quota,cam,ctl,R,stato,tasselli,colpisci,volo,E2,punti,tocca,occupato:()=>incarico,fermo:()=>!anim&&!incarico&&sporco<=0};
 requestAnimationFrame(ciclo);$('#avvio').classList.add('via');if(WEB)caricaSfondo();
