@@ -202,7 +202,7 @@ const MG=[12036,14124],mgQui=(x,z)=>Math.hypot(x-MG[0],z-MG[1])<45;
 function magnano(tri){
  // il blu porta anche il tipo di superficie: +4 finestra, +6 pietra, +8 coppi
  const c=(r,g,b,k=0)=>[r,g,b+2*k],PI=c(.72,.645,.5,3),PS=c(.67,.6,.47,3),MA=c(.66,.36,.25,3),CO=c(.68,.44,.33,4),IN=c(.86,.78,.6,1),PE=c(.45,.19,.14,1),VE=c(.24,.36,.31,1),SC=c(.17,.14,.13,1),RS=c(.42,.1,.08,2),FI=c(.2,.2,.22,2),LE=c(.36,.13,.1,1),FE=c(.25,.25,.27,1);
- const Y=356.4,YT=363,YN2=354.5,CO0=351;// piano dei merli della rocca a sud, della torre quadrata, della rocca a nord e a est, cortile // della torre quadrata, cortile
+ const Y=356.4,YT=363,YN2=354.5,CO0=351;// piano dei merli della rocca a sud, della torre quadrata, della rocca a nord e a est, cortile
  const q4=(a,b,d,e,o)=>{tri(a,b,d,o);tri(a,d,e,o)},giu=(...L)=>Math.min(...L.map(q=>quota(...q)))-2;
  // telaio di un muro da a verso b: u lungo il muro, o verso l'esterno (a sinistra di chi va da a verso b)
  const telaio=(a,b)=>{const l=Math.hypot(b[0]-a[0],b[1]-a[1]),x=(b[0]-a[0])/l,z=(b[1]-a[1])/l,n=[z,0,-x],P=(u,h,o=0)=>[a[0]+x*u+z*o,h,a[1]+z*u-x*o];
