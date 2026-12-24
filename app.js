@@ -292,7 +292,7 @@ function natale(n){if(!NAT.on)return;const dt=Math.min(.1,NAT.t?(n-NAT.t)/1000:0
   G.position.copy(x).addScaledVector(g.c,-g.len*.5);G.rotation.set(0,Math.atan2(-g.c.z,g.c.x),Math.cos(g.t*9)*.07,'YXZ');G.visible=true;
   for(const q of babbo.renne){const a=n*.011+q.f;q.o.position.y=Math.sin(a)*.14;q.a.rotation.z=Math.sin(a)*.65;q.b.rotation.z=-Math.sin(a+.5)*.65}
   if(NAT.scia.length<70)NAT.scia.push([G.position.x+(Math.random()-.5)*s*2,G.position.y+Math.random()*s,G.position.z+(Math.random()-.5)*s*2,0,Math.random()]);
-  if(g.t>=1){NAT.giro=null;G.visible=false;NAT.prossimo=n+40000+Math.random()*30000}tocca()}
+  suona(g);if(g.t>=1){NAT.giro=null;zitto();G.visible=false;NAT.prossimo=n+40000+Math.random()*30000}tocca()}
  const mosso=!vPrec.equals(cam.position)||VL.on||g;if(!mosso&&n-NAT.n<30)return;const d2=Math.min(.1,(n-NAT.n)/1000);NAT.n=n;
  const w=vw,h=vh;if(nc.width!=Math.round(w)||nc.height!=Math.round(h)){nc.width=w;nc.height=h}nx.clearRect(0,0,w,h);
  const L=VL.on?Math.min(400,Math.max(40,aTerra()*.8)):Math.max(40,distVista()*.25),dx=(cam.position.x-vPrec.x)/L,dy=(cam.position.y-vPrec.y)/L,dz=(cam.position.z-vPrec.z)/L;vPrec.copy(cam.position);
@@ -303,10 +303,31 @@ function natale(n){if(!NAT.on)return;const dt=Math.min(.1,NAT.t?(n-NAT.t)/1000:0
  // scia dorata e saluto
  NAT.scia=NAT.scia.filter(q=>(q[3]+=d2)<1.8);nx.fillStyle='#ffe08a';for(const q of NAT.scia){nv.set(q[0],q[1],q[2]).project(cam);if(nv.z>1||nv.z<-1)continue;nx.globalAlpha=(1-q[3]/1.8)*.95;const r=1.2+q[4]*2.2,X=(nv.x+1)*w/2,Y=(1-nv.y)*h/2;nx.beginPath();nx.moveTo(X,Y-r*2);nx.lineTo(X+r*.6,Y);nx.lineTo(X,Y+r*2);nx.lineTo(X-r*.6,Y);nx.closePath();nx.fill()}
  nx.globalAlpha=1;if(g&&g.t>.36&&g.t<.68){nv.copy(babbo.G.position);nv.y+=g.s*(VL.on&&w<700?-2.6:4.6);nv.project(cam);if(nv.z<1){nx.font='italic 600 20px Palatino Linotype,Palatino,Georgia,serif';nx.textAlign='center';nx.lineJoin='round';nx.lineWidth=4;nx.strokeStyle='rgba(90,15,12,.9)';const mz=nx.measureText('Oh oh oh! Buon Natale!').width/2+10,X=Math.max(mz,Math.min(w-mz,(nv.x+1)*w/2)),Y=Math.max(30,(1-nv.y)*h/2);nx.strokeText('Oh oh oh! Buon Natale!',X,Y);nx.fillStyle='#fff';nx.fillText('Oh oh oh! Buon Natale!',X,Y)}}}
-function festa(v,ricorda){NAT.on=v;NAT.t=0;NAT.prossimo=0;U.uNeve.value=+v;nc.style.display=v?'block':'none';$('#natale').checked=v;$('#chiama').hidden=!v;if(!v){NAT.giro=null;NAT.scia=[];babbo.G.visible=false}if(ricorda)try{localStorage.setItem('vc-natale',+v)}catch(e){}tocca()}
+/* ---------- campanelle: ritornello di Jingle Bells (1857, pubblico dominio) sintetizzato qui, nessuna registrazione ---------- */
+const HZ=32000,BATT=.36;
+function componi(){const o=new Float32Array(HZ*15),M=[[76,1],[76,1],[76,2],[76,1],[76,1],[76,2],[76,1],[79,1],[72,1.5],[74,.5],[76,4],[77,1],[77,1],[77,1.5],[77,.5],[77,1],[76,1],[76,1],[76,.5],[76,.5],[79,1],[79,1],[77,1],[74,1],[72,4]];
+ const nota=(t0,f,v,d,P)=>{const a=Math.round(t0*HZ);for(const[m,g,k]of P){const w=2*Math.PI*f*m/HZ,n=Math.min(o.length-a,Math.round(d*k*5*HZ)),dec=Math.exp(-1/(d*k*HZ));const r=2*Math.cos(w);let e=v*g,y1=0,y2=-Math.sin(w);for(let i=0;i<n;i++){o[a+i]+=y1*e*(i<60?i/60:1);e*=dec;const y=r*y1-y2;y2=y1;y1=y}}};
+ let t=1.4;for(const[n,b]of M){nota(t,440*2**((n+12-69)/12),.3,.32,[[1,1,1],[2.76,.45,.45],[5.4,.18,.2]]);t+=b*BATT}
+ // sonagli della slitta: trin trin a ogni mezzo tempo, più forte sul tempo
+ let s=7;const caso=()=>(s=s*16807%2147483647)/2147483647;for(let k=0,q=.32;q<14.7;k++,q+=BATT/2)for(let j=0;j<5;j++)nota(q+caso()*.018,4300+caso()*4200,(k%2?.022:.045),.045,[[1,1,1]]);
+ let mx=0;for(const v of o)mx=Math.max(mx,Math.abs(v));for(let i=0;i<o.length;i++)o[i]*=.8/mx*Math.min(1,i/HZ/.3,(o.length-i)/HZ/.6);return o}
+const SUO={ctx:null,buf:null,src:null,vol:null,pan:null,on:true};
+// i telefoni permettono l'audio solo dopo un tocco: al primo gesto si prepara tutto
+function sblocca(){if(!NAT.on||!SUO.on)return;try{if(!SUO.ctx){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const c=SUO.ctx=new A();SUO.vol=c.createGain();SUO.vol.gain.value=0;SUO.pan=c.createStereoPanner?.();if(SUO.pan)SUO.vol.connect(SUO.pan).connect(c.destination);else SUO.vol.connect(c.destination);
+  setTimeout(()=>{const d=componi(),b=c.createBuffer(1,d.length,HZ);b.getChannelData(0).set(d);SUO.buf=b},50)}
+ if(SUO.ctx.state!='running'&&!document.hidden)SUO.ctx.resume().catch(()=>{})}catch(e){}}
+for(const e of['pointerup','touchend','click','keydown'])addEventListener(e,sblocca,{capture:true,passive:true});
+document.addEventListener('visibilitychange',()=>{if(!SUO.ctx)return;if(document.hidden)SUO.ctx.suspend();else if(NAT.on&&SUO.on)SUO.ctx.resume().catch(()=>{})});
+function zitto(){if(SUO.src){try{SUO.src.stop()}catch(e){}SUO.src=null}}
+function suona(g){if(!SUO.on||!SUO.buf||SUO.ctx.state!='running')return;const c=SUO.ctx;if(!SUO.src&&!g.suonato){g.suonato=true;const s=SUO.src=c.createBufferSource();s.buffer=SUO.buf;s.connect(SUO.vol);s.onended=()=>{if(SUO.src==s)SUO.src=null};s.start(0,Math.min(14.5,g.t*DUR))}
+ // più forte quando la slitta è vicina al centro, e dal lato in cui si trova
+ nv.copy(babbo.G.position).project(cam);const x=nv.z<1?nv.x:Math.sign(nv.x)*-1.5;SUO.vol.gain.setTargetAtTime(.9*Math.max(.22,1-Math.abs(x)*.55),c.currentTime,.12);SUO.pan?.pan.setTargetAtTime(Math.max(-.7,Math.min(.7,x*.6)),c.currentTime,.12)}
+$('#suono').onchange=e=>{SUO.on=e.target.checked;try{localStorage.setItem('vc-suono',+SUO.on)}catch(_){}if(SUO.on)sblocca();else zitto()};
+try{if(localStorage.getItem('vc-suono')=='0'){SUO.on=false;$('#suono').checked=false}}catch(e){}
+function festa(v,ricorda){NAT.on=v;NAT.t=0;NAT.prossimo=0;U.uNeve.value=+v;nc.style.display=v?'block':'none';$('#natale').checked=v;$('#chiama').hidden=$('#rigasuono').hidden=!v;if(!v){zitto();NAT.giro=null;NAT.scia=[];babbo.G.visible=false}if(ricorda)try{localStorage.setItem('vc-natale',+v)}catch(e){}tocca()}
 $('#natale').onchange=e=>festa(e.target.checked,true);$('#chiama').onclick=()=>{document.body.classList.remove('aperto');incontra()};
 // dall'8 dicembre all'Epifania parte da sola, salvo scelta diversa di chi la usa
 {let v=null;try{v=localStorage.getItem('vc-natale')}catch(e){}const o=new Date(),g=(o.getMonth()+1)*100+o.getDate();festa(v!=null?v=='1':(g>=1208||g<=106)&&!matchMedia('(prefers-reduced-motion:reduce)').matches)}
 {const t=W3(8300,15900),a=-34*Math.PI/180,b=42*Math.PI/180;ctl.target.copy(t);cam.position.copy(t).add(new T.Vector3(Math.sin(a)*Math.cos(b),Math.sin(b),Math.cos(a)*Math.cos(b)).multiplyScalar(32000))}
-window.__vista={L:VL,NAT,festa,incontra,babbo,U,lev,posto,trovami,decolla,atterra,vai,VISTE,quota,cam,ctl,R,stato,tasselli,colpisci,volo,E2,punti,tocca,occupato:()=>incarico,fermo:()=>!anim&&!incarico&&sporco<=0};
+window.__vista={SUO,componi,L:VL,NAT,festa,incontra,babbo,U,lev,posto,trovami,decolla,atterra,vai,VISTE,quota,cam,ctl,R,stato,tasselli,colpisci,volo,E2,punti,tocca,occupato:()=>incarico,fermo:()=>!anim&&!incarico&&sporco<=0};
 requestAnimationFrame(ciclo);$('#avvio').classList.add('via');if(WEB)caricaSfondo();
