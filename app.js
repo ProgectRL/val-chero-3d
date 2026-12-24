@@ -592,7 +592,7 @@ $('#musica').onchange=e=>{MUS.on=e.target.checked;try{localStorage.setItem('vc-m
 try{if(localStorage.getItem('vc-musica')=='0'){MUS.on=false;$('#musica').checked=false}}catch(e){}
 /* ---------- giorno e notte: un ciclo intero ogni 3 minuti ---------- */
 const CICLO=180000,GIO=.55,gr=Math.PI/180,versoCielo=(az,el,v)=>v.set(Math.sin(az*gr)*Math.cos(el*gr),Math.sin(el*gr),-Math.cos(az*gr)*Math.cos(el*gr));
-const SOLE0=U.uSole.value.clone(),lS=new T.Vector3(),lL=new T.Vector3();Object.assign(NAT,{ciclo:true,fase:.1,tc:0,c:0});
+const SOLE0=U.uSole.value.clone(),lS=new T.Vector3(),lL=new T.Vector3();Object.assign(NAT,{ciclo:true,fase:.62,tc:0,c:0});// si parte appena fatta notte: circa un minuto di buio, poi l'alba
 const stelle=(()=>{const n=mobile?1100:1700,P=[],A=[];for(let i=0;i<n;i++){const y=Math.random()*2-1,a=Math.random()*6.2832,r=Math.sqrt(1-y*y);P.push(r*Math.cos(a),y,r*Math.sin(a));A.push(Math.random()**5*2.6+1.1,Math.random()*6.28)}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('dati',new T.Float32BufferAttribute(A,2));
  const m=new T.Points(g,new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{...U,uT:{value:0},uPx:{value:1}},vertexShader:`attribute vec2 dati;uniform vec3 uCam,uLunaD;uniform float uGiorno,uT,uPx;varying float vA;void main(){vec3 d=normalize(mat3(modelMatrix)*position);vec4 p=projectionMatrix*viewMatrix*vec4(d*70000.+uCam,1.);gl_Position=vec4(p.xy,p.w*.99999,p.w);gl_PointSize=dati.x*uPx*1.7;vA=smoothstep(.45,.0,uGiorno)*smoothstep(.0,.10,d.y)*(.72+.28*sin(uT*1.7+dati.y))*min(1.,dati.x*.62)*step(dot(d,uLunaD),.9992);}`,
@@ -603,7 +603,7 @@ function luce(p){const di=p<GIO,k=di?p/GIO:(p-GIO)/(1-GIO),el=di?22*Math.sin(Mat
  const g=sm(-7,5,el);U.uGiorno.value=g;U.uTram.value=Math.exp(-(((el-.5)/5)**2));lS.copy(U.uSoleD.value);lS.y=Math.max(.05,lS.y)+.38;lL.copy(U.uLunaD.value);lL.y=Math.max(.05,lL.y)+.4;U.uSole.value.copy(lL.normalize()).lerp(lS.normalize(),g).normalize();
  stelle.visible=g<.5;stelle.rotation.set(.8,p*2.2,0);stelle.material.uniforms.uPx.value=R.getPixelRatio();U.uAstri.value=1}
 function cieloFisso(){U.uGiorno.value=1;U.uTram.value=0;U.uAstri.value=0;U.uSole.value.copy(SOLE0);stelle.visible=false}
-function tempo(n){if(!NAT.ciclo)return;const dt=NAT.tc?Math.min(200,n-NAT.tc):0;NAT.tc=n;NAT.fase=(NAT.fase+dt/CICLO)%1;if(sporco<=0&&n-NAT.c<62)return;NAT.c=n;luce(NAT.fase);stelle.material.uniforms.uT.value=n/1000%1000;if(sporco<=0){sporco=1;soloCielo=true}}
+function tempo(n){if(!NAT.ciclo)return;const dt=NAT.tc&&INV.da?Math.min(200,n-NAT.tc):0;NAT.tc=n;/* il tempo scorre solo dal decollo: chi si ferma sulla schermata iniziale parte comunque di notte */NAT.fase=(NAT.fase+dt/CICLO)%1;if(sporco<=0&&n-NAT.c<62)return;NAT.c=n;luce(NAT.fase);stelle.material.uniforms.uT.value=n/1000%1000;if(sporco<=0){sporco=1;soloCielo=true}}
 $('#ciclo').onchange=e=>{NAT.ciclo=e.target.checked;NAT.tc=0;try{localStorage.setItem('vc-ciclo',+NAT.ciclo)}catch(_){}if(!NAT.ciclo)cieloFisso();tocca()};
 try{if(localStorage.getItem('vc-ciclo')=='0'){NAT.ciclo=false;$('#ciclo').checked=false}}catch(e){}
 function festa(v,ricorda){NAT.on=v;NAT.t=0;NAT.prossimo=0;U.uNeve.value=+v;nc.style.display=v?'block':'none';$('#natale').checked=v;$('#alpresepe').hidden=$('#chiama').hidden=$('#rigamusica').hidden=$('#rigasuono').hidden=$('#rigaciclo').hidden=!v;NAT.tc=0;$('#rigavoce').hidden=!v||!VOCE.dati;if(!v){zitto();muto();fermaMusica();cieloFisso();NAT.giro=null;NAT.scia=[];babbo.G.visible=false;lucine.m.visible=presepe.m.visible=false;fascio.spegni()}if(ricorda)try{localStorage.setItem('vc-natale',+v)}catch(e){}tocca()}
@@ -616,4 +616,4 @@ window.__vista={SM,VOCE,MUS,BRANI,componi,canta,coro,presepe,fascio,eNatale,luci
 // il tocco sulla schermata iniziale apre il volo e insieme sblocca la musica
 function entra(){if(INV.da)return;INV.da=performance.now()+2500;sblocca();$('#avvio').classList.add('via');$('#entra').blur();if(!mobile)aggancia()}
 $('#avvio').onclick=entra;addEventListener('keydown',e=>{if(INV.da||e.ctrlKey||e.metaKey||e.altKey||e.key=='Tab'||(e.target.id=='installa2'&&(e.code=='Enter'||e.code=='Space')))return;e.stopImmediatePropagation();if(e.code=='Enter'||e.code=='NumpadEnter'||e.code=='Space'){e.preventDefault();entra()}},true);
-decolla();requestAnimationFrame(ciclo);$('#avvio').classList.add('pronto');$('#entra').hidden=false;if(WEB)caricaSfondo();
+decolla();requestAnimationFrame(ciclo);$('#avvio').classList.add('pronto');$('#avvio').classList.toggle('notte',NAT.on&&NAT.ciclo);$('#entra').hidden=false;if(WEB)caricaSfondo();
