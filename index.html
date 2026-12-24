@@ -20,7 +20,7 @@ label{display:flex;gap:8px;align-items:center;padding:2.5px 0;cursor:pointer}inp
 #hud b{font-variant-numeric:tabular-nums;min-width:92px}#hud span{font-size:13px;color:#5d5442}#hud kbd{font:600 12px Georgia,serif;color:var(--ink);border:1px solid var(--riga);background:#fffaf0;padding:1px 5px}#esci{background:var(--rosso);color:#fff3d2;border:0;padding:5px 12px;cursor:pointer}.preso #esci,.preso .tr,body:not(.preso) .sg{display:none}
 .libero #mira{display:block;position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff3d2;box-shadow:0 0 0 1.5px #2c2a22aa;pointer-events:none}.libero #gl{cursor:crosshair}
 #avvio{position:fixed;inset:0;background:var(--carta);display:grid;place-content:center;text-align:center;transition:opacity .6s}#avvio.via{opacity:0;pointer-events:none}#avvio strong{font-size:34px;font-weight:600}#fase{font-style:italic}
-#barra,#lev,#chiudi,.tel{display:none}
+#barra,#lev,#pan #chiudi,.tel{display:none}
 #avviso{position:fixed;left:50%;top:18px;transform:translate(-50%,-90px);max-width:min(420px,calc(100% - 150px));background:var(--ink);color:#fff3d2;padding:9px 14px;transition:transform .3s;z-index:5;text-align:center}#avviso.su{transform:translate(-50%,0)}
 @media(max-width:700px),(pointer:coarse){
 #info{right:auto;left:12px;top:calc(12px + env(safe-area-inset-top));bottom:auto;padding:5px 10px;gap:12px}#quota{min-width:84px}
@@ -45,6 +45,7 @@ canvas,button,.leva{-webkit-user-select:none;user-select:none;-webkit-touch-call
 <section id="pan"><button id="chiudi">Chiudi</button><h1>Val Chero</h1><p>dal Passo dei Guselli alla pianura</p>
 <button class="v" data-vista="veleia">Vai a Veleia Romana</button><button data-vista="valle">Tutta la valle</button><button data-vista="conca">La conca di Veleia e Rustigazzo</button><button data-vista="sorgenti">Le sorgenti, verso i Guselli</button><button data-vista="pianura">Lo sbocco in pianura</button><button id="volo">Risali il Chero in volo</button>
 <button class="v" id="libero">Volo libero, mouse e W A S D</button>
+<label id="festa"><input type="checkbox" id="natale">Edizione natalizia</label><button id="chiama" hidden>Chiama Babbo Natale</button>
 <button id="installa" hidden>Installa l’app su questo dispositivo</button><p id="comeinst" hidden></p>
 <h2>Curve di livello</h2><label><input type="checkbox" id="curve" checked>Mostra le curve</label>
 <fieldset id="sub"><label><input type="checkbox" id="quote" checked>Scrivi le quote</label><select id="passo" aria-label="Distanza fra le curve"><option value="0">Distanza automatica</option><option value="5">Ogni 5 m</option><option value="10">Ogni 10 m</option><option value="25">Ogni 25 m</option><option value="50">Ogni 50 m</option><option value="100">Ogni 100 m</option></select><p id="eq"></p></fieldset>
