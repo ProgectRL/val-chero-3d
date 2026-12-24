@@ -108,7 +108,7 @@ const fr=new T.Frustum(),M4=new T.Matrix4(),bx=new T.Box3();
 function aggiorna(){cicli++;const e=stato.ex,p=cam.position;M4.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);fr.setFromProjectionMatrix(M4);const voglio=[],mx=mobile?[260,1100,4000,4000]:stato.libero()?[420,1500,4500,4000]:[900,2600,8000,7000];let nuove=0;
  for(const t of tasselli){const x=t.i*TS-9600,z=t.j*TS-14720;bx.min.set(x,Math.min(-150,t.lo*e-40),z);bx.max.set(x+TS,t.hi*e+60,z+TS);t.vis=fr.intersectsBox(bx);
   bx.min.y=t.lo*e;const d=bx.distanceToPoint(p);t.d=d;t.m.visible=t.vis;if(t.vis){const n=t.F?(d<mx[0]?257:d<mx[1]?129:d<mx[2]?65:33):(d<mx[3]?65:d<14000?33:17);if(n!=t.n&&(t.lod[n]||!t.n||!stato.libero()||nuove++<1)){t.n=n;t.m.geometry=geo(t,n)}}
-  if(t.F&&t.vis&&d<4200&&stato.modo==0){t.uso=cicli;if(!t.st||(t.st==3&&performance.now()>t.riprova))voglio.push(t)}
+  if((t.F||t.casa)&&t.vis&&d<4200&&stato.modo==0){t.uso=cicli;if(!t.st||(t.st==3&&performance.now()>t.riprova))voglio.push(t)}
   if(t.casa)t.casa.visible=stato.case&&t.vis&&d<6500}
  if(WEB&&!velSt&&Math.hypot(p.x-(VELP[0]+205-9600),p.z-(VELP[1]+205-14720))<2200)caricaVeleia();
  voglio.sort((a,b)=>a.d-b.d);for(const t of voglio){if(incarico>=(stato.libero()?1:3))break;carica(t)}}
@@ -216,8 +216,8 @@ const E2=[];const ag=(n,x,z,t,r,max,extra={})=>E2.push({n,x,z,t,r,max,h:quota(x,
 ag('Veleia Romana',...pv(1045,985),'veleia',1000,1e9);
 ag('Foro',...pv(1045,985),'scavo',900,1100);ag('Terme',...pv(830,1330),'scavo',890,1100);ag('Quartiere di abitazioni',...pv(965,1250),'scavo',880,900);ag('Cisterna, detta anfiteatro',...pv(1465,1290),'scavo',870,1100);
 for(const[n,k,pop,x,z,ele]of V.luoghi){if(/^Vel+eia Romana$/.test(n))continue;const monte=k=='peak'||k=='saddle'||k=='pass';if(monte&&/^(inferno|sbarrata)$/.test(n))continue;
- const g=/^(Carpaneto|Gropparello|Lugagnano|Morfasso|Castell'Arq|Roveleto)/.test(n);const t=monte?'monte':/castle|ruins/.test(k)?'rocca':g?'centro':'luogo';
- const N=n[0].toUpperCase()+n.slice(1);ag(t=='monte'?`${N}  ${ele||Math.round(quota(x,z))}`:N,x,z,t,g?800:monte?(+ele>1000||/Guselli/.test(n)?500:200):100+pop+(n=='Rustigazzo'||n=='Chero'?350:0)+(t=='rocca'?80:0),g?60000:/Obolo|Guselli/.test(n)?30000:pop>=60||n=='Chero'||n=='Rustigazzo'||n=='Magnano'?16000:monte?9000:pop>12?6500:t=='rocca'?6000:3500)}
+ const g=/^(Carpaneto|Gropparello|Lugagnano|Morfasso|Castell'Arq|Vernasca|Roveleto)/.test(n);const t=monte?'monte':/castle|ruins/.test(k)?'rocca':g?'centro':'luogo';
+ const N=n[0].toUpperCase()+n.slice(1);ag(t=='monte'?`${N}  ${ele||Math.round(quota(x,z))}`:N,x,z,t,g?800:monte?(+ele>1000||/Guselli/.test(n)?500:200):100+pop+(n=='Rustigazzo'||n=='Chero'?350:0)+(t=='rocca'?80:0),g?60000:/Obolo|Guselli/.test(n)?30000:pop>=60||/Mignano|Vezzolacca/.test(n)||n=='Chero'||n=='Rustigazzo'||n=='Magnano'?16000:monte?9000:pop>12?6500:t=='rocca'?6000:3500)}
 // nomi indicati da chi conosce la valle, assenti in OpenStreetMap
 ag('Chiesa di San Michele',...SM(1.7,10.1),'luogo',360,5000,{rosso:1,h:quota(...SM(-2,5))+25});ag('Presepe',...SM(-9,5.4),'scavo',355,260,{nat:1,h:quota(...SM(-9,5.4))+9});ag('Uccellaia',5099,22637,'luogo',330,9000);ag('Pedrini',5318,22325,'luogo',340,9000);
 E2.sort((a,b)=>b.r-a.r);
