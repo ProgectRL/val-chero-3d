@@ -524,7 +524,7 @@ function sblocca(){if(!NAT.on||!(SUO.on||MUS.on||(VOCE.on&&!!VOCE.dati)))return;
  if(SUO.ctx.state!='running'&&!document.hidden)SUO.ctx.resume().catch(()=>{})}catch(e){}}
 for(const e of['pointerdown','pointerup','touchend','click','keydown'])addEventListener(e,sblocca,{capture:true,passive:true});
 // iPhone e iPad non contano come gesto un dito che trascina, cioè le levette (WebKit 212117): finché l'audio è bloccato un tasto invita a toccare
-const INV={da:0};// da=0: siamo ancora sulla schermata iniziale$('#audio').onclick=()=>{INV.da=performance.now()+4000};
+const INV={da:0};/* da=0: siamo ancora sulla schermata iniziale */$('#audio').onclick=()=>{INV.da=performance.now()+4000};
 function invito(n){const v=INV.da&&NAT.on&&(SUO.on||MUS.on)&&SUO.ctx?.state!='running'&&n>INV.da,b=$('#audio');if(b.hidden==!!v)b.hidden=!v}
 document.addEventListener('visibilitychange',()=>{if(!SUO.ctx)return;if(document.hidden)SUO.ctx.suspend();else if(NAT.on&&(SUO.on||MUS.on||(VOCE.on&&!!VOCE.dati)))SUO.ctx.resume().catch(()=>{})});
 function zitto(){if(SUO.src){try{SUO.src.stop()}catch(e){}SUO.src=null}}
