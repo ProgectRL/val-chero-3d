@@ -488,11 +488,10 @@ function canta(B,HZ){const GRADI={C:[0,4,7],F:[5,9,0],G:[7,11,2],a:[9,0,4],D:[2,
  V.forEach((L,v)=>{const X=new Float32Array(N);
   // tre cantori per sezione, mai perfettamente insieme: onda ricca, vibrato che arriva dopo l'attacco
   const top=hz(Math.max(...L.map(x=>x[1]))),nh=Math.min(25,Math.floor(HZ*.46/top)),W=new Float32Array(2049);for(let h=1;h<=nh;h++)for(let i=0;i<2049;i++)W[i]+=Math.sin(TAU*h*i/2048)/h**1.25;
-  const gl=1-Math.exp(-1/(.022*HZ)),gv=1-Math.exp(-1/(.22*HZ));for(let k=0;k<3;k++){const det=2**(([-7,1,8][k]+caso()*3)/1200)*2048/HZ,lf=TAU*(4.7+caso()*.9)/HZ;let ph=caso()*2048,f=hz(L[0][1]),vi=0,lo=caso()*6,j=-1,fine=0,ft=f,vt=0,da=0,on=0;const at=L.map(x=>Math.max(0,(t0+x[0]*B.b-.02+(caso()-.5)*.03)*HZ));
-   for(let i=0;i<N;i++){while(j+1<L.length&&i>=at[j+1]){j++;ft=hz(L[j][1]);vi*=.4;da=L[j][2]*B.b>.5?i+.28*HZ:1e12}vt=i>da?(v==3?.004:.007):.001;f+=(ft-f)*gl;vi+=(vt-vi)*gv;lo+=lf;if(!(i&15))on=vi*Math.sin(lo);ph+=f*det*(1+on);if(ph>=2048)ph-=2048;const a=ph|0,r=ph-a;X[i]+=(W[a]+(W[a+1]-W[a])*r)*.3}}
-  // respiro: ogni nota nasce morbida e si appoggia alla seguente
-  const E=[];L.forEach(([t,n,l],i)=>{const a=t0+t*B.b,z=a+l*B.b,ult=i==L.length-1,fr=!v&&l>=3;E.push([Math.max(0,a-.03),(v?.8:1)*(.86+.14*Math.min(1,l/2)),.085],[z-(ult?.25:fr?.22:.09),ult?0:fr?.18:L[i+1][1]==n?.34:.66,ult?.3:.05])});
-  let e=0,j=-1,tg=0,k=0;for(let i=0;i<N;i++){while(j+1<E.length&&i>=E[j+1][0]*HZ){j++;tg=E[j][1];k=1-Math.exp(-1/(E[j][2]*HZ))}e+=(tg-e)*k;X[i]*=e}
+  // ogni nota ha la sua emissione, intonata dal primo istante: nessuno scivolamento, la precedente si spegne mentre la nuova si apre
+  const gv=1-Math.exp(-1/(.22*HZ));L.forEach(([t,n,l],i)=>{const a=t0+t*B.b,z=a+l*B.b,ult=i==L.length-1,fr=!v&&l>=3,forte=(v?.8:1)*(.86+.14*Math.min(1,l/2)),ka=1-Math.exp(-1/(.045*HZ)),kr=1-Math.exp(-1/((ult?.3:.05)*HZ)),stop=(z-(ult?.25:fr?.16:.05))*HZ;
+   for(let k=0;k<3;k++){const passo=hz(n)*2**(([-7,1,8][k]+caso()*3)/1200)*2048/HZ,lf=TAU*(4.7+caso()*.9)/HZ,da=l*B.b>.5?(a+.3)*HZ:1e12,vm=v==3?.004:.007,i0=Math.max(0,Math.round((a-.03+caso()*.02)*HZ)),i1=Math.min(N,Math.round(stop+(ult?2:.4)*HZ));let ph=caso()*2048,vi=0,lo=0,on=0,e=0;
+    for(let i=i0;i<i1;i++){e+=i<stop?(forte-e)*ka:-e*kr;if(i>da){vi+=(vm-vi)*gv;lo+=lf;if(!(i&15))on=vi*Math.sin(lo)}ph+=passo*(1+on);if(ph>=2048)ph-=2048;const c=ph|0;X[i]+=(W[c]+(W[c+1]-W[c])*(ph-c))*.3*e}}});
   const g=[1,.42,.48,.58][v],p=[-.18,.3,-.34,.2][v],gs=g*Math.cos((p+1)*Math.PI/4),gd=g*Math.sin((p+1)*Math.PI/4);
   const filtra=(b0,b1,b2,a1,a2,a)=>{let x1=0,x2=0,y1=0,y2=0;for(let i=0;i<N;i++){const x=X[i],y=b0*x+b1*x1+b2*x2-a1*y1-a2*y2;x2=x1;x1=x;y2=y1;y1=y;S[i]+=y*a*gs;D[i]+=y*a*gd}};
   for(const[f,l,a]of F[v]){const w=TAU*f/HZ,al=Math.sin(w)*l/f/2,a0=1+al;filtra(al/a0,0,-al/a0,-2*Math.cos(w)/a0,(1-al)/a0,a)}
