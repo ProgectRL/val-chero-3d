@@ -452,7 +452,7 @@ const presepe=(()=>{const P=[],N=[],K=[],V=T.Vector3,M4=T.Matrix4,ME=(x,y,z,rx=0
  const posa=()=>{ue=U.uEx.value;m.matrix.makeBasis(new V(.471*k,0,.882*k),new V(0,k,0),new V(-.882*k,0,.471*k)).setPosition(c[0]-9600,y*ue,c[1]-14720);m.matrixWorldNeedsUpdate=true};posa();
  return{m,c,y,tri:P.length/9,passo:n=>{const d=Math.hypot(cam.position.x-c[0]+9600,cam.position.y-y*U.uEx.value,cam.position.z-c[1]+14720);m.visible=NAT.on&&d<2500;if(m.visible){if(ue!=U.uEx.value)posa();m.material.uniforms.uT.value=n/1000%1000}}}})();
 function natale(n){invito(n);if(!NAT.on)return;tempo(n);lucine.passo(n);presepe.passo(n);musica(n);const dt=Math.min(.1,NAT.t?(n-NAT.t)/1000:0);NAT.t=n;
- if(!NAT.prossimo)NAT.prossimo=n+7000;if(n>NAT.prossimo&&!NAT.giro)incontra();
+ if(!NAT.prossimo||!INV.da)NAT.prossimo=n+7000;if(n>NAT.prossimo&&!NAT.giro)incontra();
  const g=NAT.giro;if(g){g.t+=dt/DUR;const k=g.t*2-1,G=babbo.G,s=g.s,x=g.b.clone().addScaledVector(g.c,k*g.amp);x.y+=Math.sin(g.t*9)*g.len*.05+g.len*.1*(1-k*k);const X=x.x+9600,Z=x.z+14720;if(dentro(X,Z)){const m=quota(X,Z)*stato.ex+g.len*.12;if(x.y<m)x.y=m}
   G.position.copy(x).addScaledVector(g.c,-g.len*.5);G.rotation.set(0,Math.atan2(-g.c.z,g.c.x),Math.cos(g.t*9)*.07,'YXZ');G.visible=true;
   for(const q of babbo.renne){const a=n*.011+q.f;q.o.position.y=Math.sin(a)*.14;q.a.rotation.z=Math.sin(a)*.65;q.b.rotation.z=-Math.sin(a+.5)*.65}
@@ -524,8 +524,8 @@ function sblocca(){if(!NAT.on||!(SUO.on||MUS.on||(VOCE.on&&!!VOCE.dati)))return;
  if(SUO.ctx.state!='running'&&!document.hidden)SUO.ctx.resume().catch(()=>{})}catch(e){}}
 for(const e of['pointerdown','pointerup','touchend','click','keydown'])addEventListener(e,sblocca,{capture:true,passive:true});
 // iPhone e iPad non contano come gesto un dito che trascina, cioè le levette (WebKit 212117): finché l'audio è bloccato un tasto invita a toccare
-const INV={da:0};$('#audio').onclick=()=>{INV.da=performance.now()+4000};
-function invito(n){if(!INV.da)INV.da=n+1500;const v=NAT.on&&(SUO.on||MUS.on)&&SUO.ctx?.state!='running'&&n>INV.da,b=$('#audio');if(b.hidden==v)b.hidden=!v}
+const INV={da:0};// da=0: siamo ancora sulla schermata iniziale$('#audio').onclick=()=>{INV.da=performance.now()+4000};
+function invito(n){const v=INV.da&&NAT.on&&(SUO.on||MUS.on)&&SUO.ctx?.state!='running'&&n>INV.da,b=$('#audio');if(b.hidden==!!v)b.hidden=!v}
 document.addEventListener('visibilitychange',()=>{if(!SUO.ctx)return;if(document.hidden)SUO.ctx.suspend();else if(NAT.on&&(SUO.on||MUS.on||(VOCE.on&&!!VOCE.dati)))SUO.ctx.resume().catch(()=>{})});
 function zitto(){if(SUO.src){try{SUO.src.stop()}catch(e){}SUO.src=null}}
 function suona(g){if(!SUO.on||!SUO.buf||SUO.ctx.state!='running')return;const c=SUO.ctx;if(!SUO.src&&!g.suonato){g.suonato=true;const s=SUO.src=c.createBufferSource();s.buffer=SUO.buf;s.connect(SUO.vol);s.onended=()=>{if(SUO.src==s)SUO.src=null};s.start(0,Math.min(14.5,g.t*DUR))}
@@ -549,7 +549,7 @@ function fermaMusica(s=.5){const q=MUS.src,g=MUS.g;MUS.src=null;if(!q)return;con
 function musica(n){const k=MUS.k;
  // il brano si compone già prima del primo tocco, così poi parte senza attesa
  if(MUS.on&&!MUS.buf[k]&&!MUS.fa){MUS.fa=true;coro(BRANI[k]).then(r=>{MUS.buf=[];MUS.buf[k]=r;MUS.fa=false},()=>{MUS.on=false})}
- if(!MUS.on||!SUO.ctx||SUO.ctx.state!='running'){if(MUS.src&&!MUS.on)fermaMusica();return}
+ if(!INV.da||!MUS.on||!SUO.ctx||SUO.ctx.state!='running'){if(MUS.src&&!MUS.on)fermaMusica();return}
  if((SUO.on||(VOCE.on&&VOCE.dati))&&(NAT.giro||SUO.src||VOCE.src)){if(MUS.src){fermaMusica(3);MUS.k=(MUS.k+1)%BRANI.length}MUS.poi=n+900;return}
  if(MUS.src||n<MUS.poi||k!=MUS.k||!MUS.buf[k])return;const c=SUO.ctx;if(MUS.buf[k].O){const O=MUS.buf[k].O,b=c.createBuffer(2,O[0].length,HZ);O.forEach((d,i)=>b.getChannelData(i).set(d));MUS.buf[k]=b}
  const s=MUS.src=c.createBufferSource(),g=MUS.g=c.createGain();g.gain.value=0;g.gain.setTargetAtTime(.24,c.currentTime,.7);s.buffer=MUS.buf[k];s.connect(g).connect(c.destination);s.onended=()=>{if(MUS.src==s){MUS.src=null;MUS.k=(k+1)%BRANI.length;MUS.poi=performance.now()+2500}};s.start()}
@@ -578,4 +578,7 @@ $('#natale').onchange=e=>festa(e.target.checked,true);$('#chiama').onclick=()=>{
 {const t=W3(8300,15900),a=-34*Math.PI/180,b=42*Math.PI/180;ctl.target.copy(t);cam.position.copy(t).add(new T.Vector3(Math.sin(a)*Math.cos(b),Math.sin(b),Math.cos(a)*Math.cos(b)).multiplyScalar(32000))}
 window.__vista={SM,VOCE,MUS,BRANI,componi,canta,coro,presepe,lucine,luce,stelle,SUO,L:VL,NAT,festa,incontra,babbo,U,lev,posto,trovami,decolla,atterra,vai,VISTE,quota,cam,ctl,R,stato,tasselli,colpisci,volo,E2,punti,tocca,occupato:()=>incarico,fermo:()=>!anim&&!incarico&&sporco<=0};
 // si parte già in volo sopra la valle; il mouse si aggancia al primo clic, come vogliono i browser
-decolla();sblocca();/* dove il browser lo permette, la musica parte da sola */requestAnimationFrame(ciclo);$('#avvio').classList.add('via');if(WEB)caricaSfondo();
+// il tocco sulla schermata iniziale apre il volo e insieme sblocca la musica
+function entra(){if(INV.da)return;INV.da=performance.now()+2500;sblocca();$('#avvio').classList.add('via');$('#entra').blur();if(!mobile)aggancia()}
+$('#avvio').onclick=entra;addEventListener('keydown',e=>{if(INV.da||e.ctrlKey||e.metaKey||e.altKey||e.key=='Tab')return;e.stopImmediatePropagation();if(e.code=='Enter'||e.code=='NumpadEnter'||e.code=='Space'){e.preventDefault();entra()}},true);
+decolla();requestAnimationFrame(ciclo);$('#avvio').classList.add('pronto');$('#entra').hidden=false;if(WEB)caricaSfondo();
