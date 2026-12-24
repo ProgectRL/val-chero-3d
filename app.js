@@ -195,7 +195,7 @@ function trovami(){if(!navigator.geolocation){avviso('Questo telefono non comuni
 $('#dove').onclick=trovami;
 $('#bussola').onclick=()=>{if(VL.on){VL.yaw=0;tocca();return}ferma();const d=cam.position.distanceTo(ctl.target);vai(ctl.target.x+9600,ctl.target.z+14720,d,0,90-ctl.getPolarAngle()*180/Math.PI,900)};
 $('#apri2').onclick=()=>{document.body.classList.toggle('aperto')};
-function misura(){vw=innerWidth;vh=innerHeight;dpr=Math.min(devicePixelRatio,2);R.setSize(vw,vh,false);ov.width=vw*dpr;ov.height=vh*dpr;cam.aspect=vw/vh;cam.fov=vw<vh?58:42;const sp=vw>900&&!stato.libero()?140:0;sp?cam.setViewOffset(vw,vh,-sp,0,vw,vh):cam.clearViewOffset();cam.updateProjectionMatrix();tocca()}addEventListener('resize',misura);misura();
+function misura(){vw=innerWidth;vh=innerHeight;dpr=Math.min(devicePixelRatio,2);R.setSize(vw,vh,false);ov.width=vw*dpr;ov.height=vh*dpr;cam.aspect=vw/vh;cam.fov=vw<vh?58:42;const sp=vw>900&&!mobile&&!stato.libero()?140:0;sp?cam.setViewOffset(vw,vh,-sp,0,vw,vh):cam.clearViewOffset();cam.updateProjectionMatrix();tocca()}addEventListener('resize',misura);misura();
 const PASSI={5:5,10:5,25:4,50:5,100:5};
 /* ---------- volo libero: mouse per guardare, W A S D per muoversi ---------- */
 const VL={on:false,preso:false,yaw:0,pitch:0,v:new T.Vector3(),molt:1,t:0,k:new Set(),trascina:false};
