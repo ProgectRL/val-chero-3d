@@ -277,11 +277,12 @@ function trovami(){if(!navigator.geolocation){avviso('Questo telefono non comuni
  e=>{navigator.geolocation.clearWatch(seg);seg=null;avviso(e.code==1?'Permesso negato: consenti la posizione nelle impostazioni del browser.':'Posizione non trovata: riprova all’aperto.')},{enableHighAccuracy:true,timeout:20000,maximumAge:5000})}
 $('#dove').onclick=trovami;
 /* ---------- installazione ---------- */
-if(WEB&&!matchMedia('(display-mode:standalone)').matches&&!navigator.standalone){const b=$('#installa'),c=$('#comeinst'),ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1),pronto=()=>{if(window.VC_INST)b.hidden=false};
- pronto();addEventListener('vc-inst',pronto);if(ios||mobile)b.hidden=false;
- b.onclick=async()=>{const p=window.VC_INST;if(p){window.VC_INST=null;p.prompt();const r=await p.userChoice;if(r.outcome=='accepted')b.hidden=true;return}
-  c.textContent=ios?'Tocca Condividi (il quadrato con la freccia), poi «Aggiungi alla schermata Home». Se non trovi la voce, apri questa pagina in Safari.':'Apri il menu del browser (i tre puntini) e scegli «Installa app» o «Aggiungi a schermata Home».';c.hidden=false};
- addEventListener('appinstalled',()=>{b.hidden=c.hidden=true;avviso('Installata: trovi Val Chero fra le tue app.')})}
+if(WEB&&!matchMedia('(display-mode:standalone)').matches&&!navigator.standalone){const B=[$('#installa'),$('#installa2')],C=[$('#comeinst'),$('#comeinst2')],mostra=v=>B.forEach(b=>b.hidden=!v),ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1),pronto=()=>{if(window.VC_INST)mostra(true)};
+ pronto();addEventListener('vc-inst',pronto);if(ios||mobile)mostra(true);
+ // due tasti uguali: nel pannello dei comandi e sulla schermata iniziale, dove il tocco non deve far partire il volo
+ C[1].onclick=e=>e.stopPropagation();B.forEach((b,i)=>b.onclick=async e=>{e.stopPropagation();const c=C[i],p=window.VC_INST;if(p){window.VC_INST=null;p.prompt();const r=await p.userChoice;if(r.outcome=='accepted')mostra(false);return}
+  c.textContent=ios?'Tocca Condividi (il quadrato con la freccia), poi «Aggiungi alla schermata Home». Se non trovi la voce, apri questa pagina in Safari.':'Apri il menu del browser (i tre puntini) e scegli «Installa app» o «Aggiungi a schermata Home».';c.hidden=false});
+ addEventListener('appinstalled',()=>{mostra(false);C.forEach(c=>c.hidden=true);avviso('Installata: trovi Val Chero fra le tue app.')})}
 $('#bussola').onclick=()=>{if(VL.on){VL.yaw=0;tocca();return}ferma();const d=cam.position.distanceTo(ctl.target);vai(ctl.target.x+9600,ctl.target.z+14720,d,0,90-ctl.getPolarAngle()*180/Math.PI,900)};
 $('#apri2').onclick=$('#apri3').onclick=e=>{document.body.classList.toggle('aperto');e.currentTarget.blur()};
 function misura(){vw=innerWidth;vh=innerHeight;dpr=Math.min(devicePixelRatio,2);R.setSize(vw,vh,false);ov.width=vw*dpr;ov.height=vh*dpr;cam.aspect=vw/vh;cam.fov=vw<vh?58:42;const sp=vw>900&&!mobile&&!stato.libero()?140:0;sp?cam.setViewOffset(vw,vh,-sp,0,vw,vh):cam.clearViewOffset();cam.updateProjectionMatrix();tocca()}addEventListener('resize',misura);misura();
@@ -580,5 +581,5 @@ window.__vista={SM,VOCE,MUS,BRANI,componi,canta,coro,presepe,lucine,luce,stelle,
 // si parte già in volo sopra la valle; il mouse si aggancia al primo clic, come vogliono i browser
 // il tocco sulla schermata iniziale apre il volo e insieme sblocca la musica
 function entra(){if(INV.da)return;INV.da=performance.now()+2500;sblocca();$('#avvio').classList.add('via');$('#entra').blur();if(!mobile)aggancia()}
-$('#avvio').onclick=entra;addEventListener('keydown',e=>{if(INV.da||e.ctrlKey||e.metaKey||e.altKey||e.key=='Tab')return;e.stopImmediatePropagation();if(e.code=='Enter'||e.code=='NumpadEnter'||e.code=='Space'){e.preventDefault();entra()}},true);
+$('#avvio').onclick=entra;addEventListener('keydown',e=>{if(INV.da||e.ctrlKey||e.metaKey||e.altKey||e.key=='Tab'||(e.target.id=='installa2'&&(e.code=='Enter'||e.code=='Space')))return;e.stopImmediatePropagation();if(e.code=='Enter'||e.code=='NumpadEnter'||e.code=='Space'){e.preventDefault();entra()}},true);
 decolla();requestAnimationFrame(ciclo);$('#avvio').classList.add('pronto');$('#entra').hidden=false;if(WEB)caricaSfondo();
