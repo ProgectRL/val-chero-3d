@@ -15,7 +15,7 @@ label{display:flex;gap:8px;align-items:center;padding:2.5px 0;cursor:pointer}inp
 #quota{min-width:104px;font-weight:600;font-variant-numeric:tabular-nums}#scala{font-size:12px;text-align:center}#scala i{display:block;height:6px;border:1px solid var(--ink);border-top:0}#scala b{font-weight:400}
 #bussola{position:fixed;right:18px;top:18px;width:54px;height:54px;border-radius:50%;background:var(--carta);border:1px solid var(--riga);cursor:pointer;padding:0}#ago{display:block;width:100%;height:100%}
 #fonti{font-size:12px;color:#5d5442;margin:8px 0 0}summary{cursor:pointer}#uso{font-size:12.5px;margin:9px 0 0;border-top:1px solid var(--riga);padding-top:8px}
-#hud,#mira{display:none}.libero #pan,.libero #scala{display:none!important}
+#pan [hidden]{display:none!important}#installa{color:var(--rosso);font-weight:600}#comeinst{margin:4px 2px 8px;font-size:14px}#hud,#mira{display:none}.libero #pan,.libero #scala{display:none!important}
 .libero #hud{display:flex;position:fixed;left:16px;bottom:14px;gap:18px;align-items:center;flex-wrap:wrap;max-width:calc(100% - 330px);background:var(--carta);border:1px solid var(--riga);padding:7px 12px}
 #hud b{font-variant-numeric:tabular-nums;min-width:92px}#hud span{font-size:13px;color:#5d5442}#hud kbd{font:600 12px Georgia,serif;color:var(--ink);border:1px solid var(--riga);background:#fffaf0;padding:1px 5px}#esci{background:var(--rosso);color:#fff3d2;border:0;padding:5px 12px;cursor:pointer}.preso #esci,.preso .tr,body:not(.preso) .sg{display:none}
 .libero #mira{display:block;position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff3d2;box-shadow:0 0 0 1.5px #2c2a22aa;pointer-events:none}.libero #gl{cursor:crosshair}
@@ -45,6 +45,7 @@ canvas,button,.leva{-webkit-user-select:none;user-select:none;-webkit-touch-call
 <section id="pan"><button id="chiudi">Chiudi</button><h1>Val Chero</h1><p>dal Passo dei Guselli alla pianura</p>
 <button class="v" data-vista="veleia">Vai a Veleia Romana</button><button data-vista="valle">Tutta la valle</button><button data-vista="conca">La conca di Veleia e Rustigazzo</button><button data-vista="sorgenti">Le sorgenti, verso i Guselli</button><button data-vista="pianura">Lo sbocco in pianura</button><button id="volo">Risali il Chero in volo</button>
 <button class="v" id="libero">Volo libero, mouse e W A S D</button>
+<button id="installa" hidden>Installa l’app su questo dispositivo</button><p id="comeinst" hidden></p>
 <h2>Curve di livello</h2><label><input type="checkbox" id="curve" checked>Mostra le curve</label>
 <fieldset id="sub"><label><input type="checkbox" id="quote" checked>Scrivi le quote</label><select id="passo" aria-label="Distanza fra le curve"><option value="0">Distanza automatica</option><option value="5">Ogni 5 m</option><option value="10">Ogni 10 m</option><option value="25">Ogni 25 m</option><option value="50">Ogni 50 m</option><option value="100">Ogni 100 m</option></select><p id="eq"></p></fieldset>
 <h2>Aspetto</h2><label><input type="radio" name="modo" value="0" checked>Foto aerea 2023</label><label><input type="radio" name="modo" value="1">Colori per altitudine</label><label><input type="radio" name="modo" value="2">Solo rilievo</label>
@@ -59,7 +60,7 @@ canvas,button,.leva{-webkit-user-select:none;user-select:none;-webkit-touch-call
 <div id="info"><span id="quota">Quota</span><span id="scala"><i></i><b></b></span></div>
 <div id="avvio" role="status"><strong>Val Chero</strong><span id="fase">Leggo le quote…</span></div>
 <script>addEventListener('error',e=>{document.getElementById('fase').textContent='Il modello non è partito: '+(e.message||'errore')+'. Prova con Chrome, Edge o Firefox aggiornati.'});addEventListener('unhandledrejection',e=>{document.getElementById('fase').textContent='Il modello non è partito: '+e.reason})</script>
-<script>window.VC_WEB=1;if('serviceWorker'in navigator)addEventListener('load',()=>setTimeout(()=>navigator.serviceWorker.register('sw.js').catch(()=>{}),3000))</script>
+<script>window.VC_WEB=1;addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.VC_INST=e;dispatchEvent(new Event('vc-inst'))});if('serviceWorker'in navigator)addEventListener('load',()=>setTimeout(()=>navigator.serviceWorker.register('sw.js').catch(()=>{}),3000))</script>
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/OrbitControls.js":"./lib/OrbitControls.js"}}</script>
 <script type="module" src="app.js"></script>
 </body></html>

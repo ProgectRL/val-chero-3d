@@ -193,6 +193,12 @@ function trovami(){if(!navigator.geolocation){avviso('Questo telefono non comuni
  seg=navigator.geolocation.watchPosition(p=>{const[x,z]=posto(p.coords.latitude,p.coords.longitude);if(!dentro(x,z)){if(primo)avviso('Sei fuori dalla zona del modello: la posizione si vede solo in Val Chero e dintorni.');navigator.geolocation.clearWatch(seg);seg=null;gps=null;tocca();return}gps={x,z,r:p.coords.accuracy,h:quota(x,z)};tocca();if(primo){primo=false;avviso(`Sei a ${Math.round(gps.h)} m di quota, posizione precisa entro ${Math.round(gps.r)} m.`);if(!VL.on)vai(x,z,900,ctl.getAzimuthalAngle()*180/Math.PI,38,1800)}},
  e=>{navigator.geolocation.clearWatch(seg);seg=null;avviso(e.code==1?'Permesso negato: consenti la posizione nelle impostazioni del browser.':'Posizione non trovata: riprova all’aperto.')},{enableHighAccuracy:true,timeout:20000,maximumAge:5000})}
 $('#dove').onclick=trovami;
+/* ---------- installazione ---------- */
+if(WEB&&!matchMedia('(display-mode:standalone)').matches&&!navigator.standalone){const b=$('#installa'),c=$('#comeinst'),ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1),pronto=()=>{if(window.VC_INST)b.hidden=false};
+ pronto();addEventListener('vc-inst',pronto);if(ios||mobile)b.hidden=false;
+ b.onclick=async()=>{const p=window.VC_INST;if(p){window.VC_INST=null;p.prompt();const r=await p.userChoice;if(r.outcome=='accepted')b.hidden=true;return}
+  c.textContent=ios?'Tocca Condividi (il quadrato con la freccia), poi «Aggiungi alla schermata Home». Se non trovi la voce, apri questa pagina in Safari.':'Apri il menu del browser (i tre puntini) e scegli «Installa app» o «Aggiungi a schermata Home».';c.hidden=false};
+ addEventListener('appinstalled',()=>{b.hidden=c.hidden=true;avviso('Installata: trovi Val Chero fra le tue app.')})}
 $('#bussola').onclick=()=>{if(VL.on){VL.yaw=0;tocca();return}ferma();const d=cam.position.distanceTo(ctl.target);vai(ctl.target.x+9600,ctl.target.z+14720,d,0,90-ctl.getPolarAngle()*180/Math.PI,900)};
 $('#apri2').onclick=()=>{document.body.classList.toggle('aperto')};
 function misura(){vw=innerWidth;vh=innerHeight;dpr=Math.min(devicePixelRatio,2);R.setSize(vw,vh,false);ov.width=vw*dpr;ov.height=vh*dpr;cam.aspect=vw/vh;cam.fov=vw<vh?58:42;const sp=vw>900&&!mobile&&!stato.libero()?140:0;sp?cam.setViewOffset(vw,vh,-sp,0,vw,vh):cam.clearViewOffset();cam.updateProjectionMatrix();tocca()}addEventListener('resize',misura);misura();
