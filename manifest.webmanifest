@@ -1,0 +1,29 @@
+{
+ "name": "Val Chero in 3D",
+ "short_name": "Val Chero",
+ "description": "La valle del torrente Chero e Veleia Romana in tre dimensioni",
+ "lang": "it",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#f4eddc",
+ "theme_color": "#7c1f1a",
+ "icons": [
+  {
+   "src": "icona-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icona-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icona-piena-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

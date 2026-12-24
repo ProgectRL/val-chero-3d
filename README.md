@@ -1,0 +1,16 @@
+# Val Chero in 3D
+
+La valle del torrente Chero (Piacenza) e Veleia Romana in tre dimensioni, per telefono e computer: curve di livello con le quote, nomi dei luoghi, volo libero.
+
+**Apri l'app:** https://progectrl.github.io/val-chero-3d/
+
+Per averla fra le altre app: su iPhone, in Safari, Condividi e poi «Aggiungi alla schermata Home»; su Android, in Chrome, menu e poi «Installa app» o «Aggiungi a schermata Home».
+
+## Dati e licenze
+
+- **Quote:** DTM 5x5, Regione Emilia-Romagna, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.it). Ritagliate, ricampionate e compresse; bacino e rii laterali sono calcolati da qui.
+- **Edifici, nomi e corso del Chero:** © [collaboratori di OpenStreetMap](https://www.openstreetmap.org/copyright), ODbL. `dati/luoghi.json` è un estratto rielaborato, disponibile con la stessa licenza. Le altezze degli edifici sono stimate.
+- **Foto aeree:** ortofoto AGEA 2023, lette in diretta dal servizio pubblico del Geoportale della Regione Emilia-Romagna. Non sono contenute in questo repository.
+- **Three.js:** licenza MIT.
+
+La posizione, se richiesta, resta sul telefono.
