@@ -27,7 +27,7 @@ R.outputColorSpace=T.LinearSRGBColorSpace;R.setPixelRatio(Math.min(devicePixelRa
 const S=new T.Scene(),cam=new T.PerspectiveCamera(42,1,2,90000);
 const ctl=new OrbitControls(cam,canvas);Object.assign(ctl,{enableDamping:true,dampingFactor:.09,screenSpacePanning:false,maxPolarAngle:1.53,minDistance:60,maxDistance:42000,zoomSpeed:1.1});
 ctl.mouseButtons={LEFT:T.MOUSE.PAN,MIDDLE:T.MOUSE.DOLLY,RIGHT:T.MOUSE.ROTATE};ctl.touches={ONE:T.TOUCH.PAN,TWO:T.TOUCH.DOLLY_ROTATE};
-let sporco=3;const tocca=()=>{sporco=3};ctl.addEventListener('change',tocca);
+let sporco=3,soloCielo=false;const tocca=()=>{sporco=3;soloCielo=false};ctl.addEventListener('change',tocca);
 const tex=(img,o={})=>{const t=new T.Texture(img);t.flipY=false;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.anisotropy=8;Object.assign(t,o);t.needsUpdate=true;return t};
 const nero=new T.DataTexture(new Uint8Array([0,0,0,255]),1,1);nero.needsUpdate=true;
 $('#fase').textContent='Stendo le foto aeree…';
@@ -39,11 +39,12 @@ function sfondoQuote(c){const w=480,h=736,a=document.createElement('canvas');a.w
 const SERV='https://servizigis.regione.emilia-romagna.it/arcgis/rest/services/public/Agea2023_RGB/ImageServer/exportImage',XE=550082.5,YN=4980482.5;
 async function foto(x,z,w,h,pw,ph){const u=`${SERV}?bbox=${XE+x},${YN-z-h},${XE+x+w},${YN-z}&bboxSR=7791&imageSR=7791&size=${pw},${ph}&format=jpg&f=image`;const ac=new AbortController(),t=setTimeout(()=>ac.abort(),45000);try{const q=await fetch(u,{signal:ac.signal});if(!q.ok||!/image/.test(q.headers.get('content-type')||''))throw Error('foto '+q.status);return await createImageBitmap(await q.blob())}finally{clearTimeout(t)}}
 const U={uAll:{value:tex(bAll)},uVel:{value:tex(bV)},uHaVel:{value:WEB?0:1},uCampi:{value:tex(bC,{generateMipmaps:false,minFilter:T.LinearFilter})},
- uEx:{value:1},uNeve:{value:0},uModo:{value:0},uPasso:{value:25},uOgni:{value:4},uCurve:{value:1},uBac:{value:1},uCam:{value:cam.position},uSole:{value:new T.Vector3(-.5,.72,-.48).normalize()}};
+ uEx:{value:1},uNeve:{value:0},uGiorno:{value:1},uTram:{value:0},uAstri:{value:0},uSoleD:{value:new T.Vector3(0,1,0)},uLunaD:{value:new T.Vector3(0,-1,0)},uModo:{value:0},uPasso:{value:25},uOgni:{value:4},uCurve:{value:1},uBac:{value:1},uCam:{value:cam.position},uSole:{value:new T.Vector3(-.5,.72,-.48).normalize()}};
 const VELP=[557125-550082.5-204.8,(4951040+23*1280+2.5)-4959400-204.8,409.6];
-const comune=`uniform vec3 uCam,uSole;uniform float uEx,uNeve;varying vec3 vW;
-vec3 cielo(float y){return mix(mix(vec3(.80,.855,.88),vec3(.40,.57,.72),smoothstep(0.,.55,y)),mix(vec3(.84,.865,.89),vec3(.55,.63,.72),smoothstep(0.,.6,y)),uNeve);}
-vec3 aria(vec3 c){float d=length(vW-uCam);float f=1.-exp(-pow(d/mix(95000.,75000.,uNeve),1.6));return mix(c,mix(vec3(.80,.855,.88),vec3(.84,.865,.89),uNeve),f);}`;
+const comune=`uniform vec3 uCam,uSole;uniform float uEx,uNeve,uGiorno,uTram;varying vec3 vW;
+vec3 oriz(){return mix(mix(vec3(.075,.10,.19),mix(vec3(.80,.855,.88),vec3(.84,.865,.89),uNeve),uGiorno),vec3(.93,.62,.43),uTram*.55);}
+vec3 cielo(float y){return mix(oriz(),mix(vec3(.012,.02,.065),mix(vec3(.40,.57,.72),vec3(.50,.61,.73),uNeve),uGiorno),smoothstep(0.,mix(.35,.55,uGiorno),y));}
+vec3 aria(vec3 c){c*=mix(vec3(.27,.33,.48),vec3(1.),uGiorno)*mix(vec3(1.),vec3(1.10,.90,.78),uTram);float d=length(vW-uCam);float f=1.-exp(-pow(d/mix(95000.,75000.,uNeve),1.6));return mix(c,oriz(),f);}`;
 const mat=(own)=>new T.ShaderMaterial({side:T.DoubleSide,uniforms:{...U,...own},vertexShader:`${comune}
 attribute vec3 grid;attribute float h;attribute vec2 nr;uniform vec2 uO;uniform vec4 uBordo;varying vec2 vL,vUv;varying float vH,vGiu;varying vec3 vN;
 void main(){vUv=grid.xy;vL=uO+grid.xy*1280.;vH=h;float y=h;vGiu=0.;
@@ -69,10 +70,16 @@ void main(){vec2 g=vL/vec2(19200.,29440.);vec3 c;vec3 n=normalize(vN);float l=ma
  c=mix(c,acqua,(1.-smoothstep(wc,wc*1.8,ch))*forte*step(k.b*255.,115.));
  c=mix(c,acqua,texture2D(uRii,vUv).r*(uModo<.5?.6:.85));
  if(uCurve>.5&&vGiu<.001){float v=vH/uPasso,fuori=uBac>.5?mix(.35,1.,smoothstep(-10.,10.,sb)):1.;
-  float lon=smoothstep(12000.,30000.,length(vW-uCam));float a=linea(v,.55)*mix(.62,.38,lon),b=linea(v/uOgni,mix(1.15,.8,lon))*mix(.95,.8,lon);vec3 cc=uModo<.5?mix(vec3(1.,.90,.62),vec3(.50,.27,.13),uNeve):vec3(.38,.20,.09);c=mix(c,cc,max(a,b)*fuori);}
+  float lon=smoothstep(12000.,30000.,length(vW-uCam));float a=linea(v,.55)*mix(.62,.38,lon),b=linea(v/uOgni,mix(1.15,.8,lon))*mix(.95,.8,lon);vec3 cc=uModo<.5?mix(vec3(1.,.90,.62),vec3(.50,.27,.13),uNeve*uGiorno):vec3(.38,.20,.09);c=mix(c,cc,max(a,b)*fuori);}
  if(vGiu>.0005)c=mix(vec3(.50,.40,.31),vec3(.33,.26,.21),vGiu)*.85;
  gl_FragColor=vec4(aria(c),1.);}`});
-const cieloM=new T.Mesh(new T.SphereGeometry(80000,32,16),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:U,vertexShader:`${comune} void main(){vW=position;vec4 p=projectionMatrix*viewMatrix*vec4(position+uCam,1.);gl_Position=p.xyww;}`,fragmentShader:`${comune} void main(){gl_FragColor=vec4(cielo(normalize(vW).y),1.);}`}));
+const cieloM=new T.Mesh(new T.SphereGeometry(80000,32,16),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:U,vertexShader:`${comune} void main(){vW=position;vec4 p=projectionMatrix*viewMatrix*vec4(position+uCam,1.);gl_Position=p.xyww;}`,fragmentShader:`${comune} uniform float uAstri;uniform vec3 uSoleD,uLunaD;void main(){vec3 d=normalize(vW),c=cielo(d.y);
+ if(uAstri>.5){float o=smoothstep(-.025,.005,d.y),s=dot(d,uSoleD),l=dot(d,uLunaD);
+  c+=vec3(1.,.62,.30)*(pow(max(s,0.),14.)*.22*uTram+pow(max(s,0.),260.)*.16)*smoothstep(-.12,.02,uSoleD.y)*o;c=mix(c,mix(vec3(1.,.98,.90),vec3(1.,.96,.78),uTram),smoothstep(.99976,.99984,s)*o);
+  float nt=1.-uGiorno;c+=vec3(.55,.66,.95)*(pow(max(l,0.),220.)*.30+pow(max(l,0.),20.)*.07)*nt*o;
+  vec3 a=normalize(cross(uLunaD,vec3(0.,1.,0.))),b=cross(a,uLunaD);vec2 q=vec2(dot(d,a),dot(d,b))/.0262;float mac=smoothstep(.32,.0,length(q-vec2(-.3,.32)))+smoothstep(.26,.0,length(q-vec2(.22,.42)))+smoothstep(.36,.05,length(q-vec2(.05,-.12)))*.7+smoothstep(.18,.0,length(q-vec2(-.42,-.45)));
+  c=mix(c,vec3(.97,.96,.90)*(1.-.17*min(mac,1.))*(.86+.14*sqrt(max(0.,1.-dot(q,q)))),smoothstep(.99963,.99969,l)*o*smoothstep(.0,.5,nt));}
+ gl_FragColor=vec4(c,1.);}`}));
 cieloM.frustumCulled=false;cieloM.renderOrder=-1;S.add(cieloM);
 
 /* ---------- tasselli del terreno a dettaglio variabile ---------- */
@@ -116,7 +123,9 @@ let velSt=0;async function caricaVeleia(){velSt=1;try{const n=mobile?1024:2048;U
 
 /* ---------- edifici: sagome vere, altezze stimate ---------- */
 const matC=new T.ShaderMaterial({side:T.DoubleSide,uniforms:U,vertexShader:`${comune} attribute vec3 color;attribute vec3 normal2;varying vec3 vC,vN;void main(){vC=color;vN=normal2;vW=vec3(position.x,position.y*uEx,position.z);gl_Position=projectionMatrix*viewMatrix*vec4(vW,1.);}`,
- fragmentShader:`${comune} varying vec3 vC,vN;void main(){float l=max(0.,dot(normalize(vN),uSole));vec3 q=mix(vC,vec3(.97,.98,1.),uNeve*step(.3,vN.y)*.9);gl_FragColor=vec4(aria(q*(.62+.55*l)),1.);}`});
+ fragmentShader:`${comune} varying vec3 vC,vN;void main(){float l=max(0.,dot(normalize(vN),uSole));vec3 q=mix(vC,vec3(.97,.98,1.),uNeve*step(.3,vN.y)*.9);vec3 r=aria(q*(.62+.55*l));
+ if(uGiorno<.99&&abs(vN.y)<.3){vec2 w=vec2(vN.x*vW.z-vN.z*vW.x,vW.y/uEx)/vec2(2.6,2.8),f=fract(w);float h=fract(sin(dot(floor(w),vec2(12.99,78.23)))*4375.5),fin=step(.3,f.x)*step(f.x,.64)*step(.34,f.y)*step(f.y,.78)*step(.45,h);r+=vec3(1.,.66,.26)*mix(fin,.24,smoothstep(.25,.7,length(fwidth(w))))*(1.-uGiorno)*.95;}
+ gl_FragColor=vec4(r,1.);}`});
 {const per=new Map();for(const b of V.edifici){const n=(b.length-2)/2;let x=0,z=0;for(let k=0;k<n;k++){x+=b[2+2*k]/10/n;z+=b[3+2*k]/10/n}const id=Math.floor(x/TS)+Math.floor(z/TS)*NX;(per.get(id)||per.set(id,[]).get(id)).push(b)}
  for(const[id,L]of per){const P=[],N=[],K=[];const tri=(a,b,c,col)=>{const u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],v=[c[0]-a[0],c[1]-a[1],c[2]-a[2]];let n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];const l=Math.hypot(...n)||1;let s=1/l;if(col.up&&n[1]<0)s=-s;for(const q of[a,b,c]){P.push(q[0]-9600,q[1],q[2]-14720);N.push(n[0]*s,n[1]*s,n[2]*s);K.push(col.c[0],col.c[1],col.c[2])}};
   for(const b of L){const H=b[0]/10,cr=b[1],tetto={up:1,c:[(cr>>16)/255*1.02,(cr>>8&255)/255,(cr&255)/255]},muro={c:[.86,.79,.68]};let p=[];for(let k=2;k<b.length;k+=2)p.push([b[k]/10,b[k+1]/10]);
@@ -210,7 +219,7 @@ const TASTI={KeyW:'av',ArrowUp:'av',KeyS:'in',ArrowDown:'in',KeyA:'sx',ArrowLeft
 const suolo=()=>quota(cam.position.x+9600,cam.position.z+14720)*stato.ex,aTerra=()=>cam.position.y-suolo();
 // in volo le linee di altitudine partono rade, una ogni 100 m, qualunque sia la scelta nel pannello
 const curveSu=()=>VL.on?VL.linee!='spente':stato.curve,GIRO={poche:'spente',spente:'fitte',fitte:'poche'};
-function lineeVolo(v){VL.linee=v;U.uCurve.value=+curveSu();$('#linee').textContent='Linee: '+(v=='poche'?'ogni 100 m':v);tocca()}
+function lineeVolo(v){VL.linee=v;U.uCurve.value=+curveSu();$('#linee').textContent='Linee: '+(v=='poche'?'100 m':v);tocca()}
 // velocità: cursore, rotella e tasti agiscono sullo stesso moltiplicatore, da ×0,15 a ×6
 function velocita(m,daCursore){VL.molt=Math.min(6,Math.max(.15,m));if(Math.abs(VL.molt-1)<.04)VL.molt=1;const l=Math.log(VL.molt);if(!daCursore)$('#vr').value=Math.round(100*l/(l<0?-Math.log(.15):Math.log(6)));$('#vx').textContent='×'+VL.molt.toLocaleString('it',{maximumFractionDigits:VL.molt<1?2:1})}
 $('#vr').oninput=e=>{const v=e.target.value/100;velocita(Math.exp(v*(v<0?-Math.log(.15):Math.log(6))),true)};$('#linee').onclick=e=>{lineeVolo(GIRO[VL.linee]);e.target.blur()};
@@ -252,7 +261,7 @@ function ciclo(n){requestAnimationFrame(ciclo);natale(n);if(VL.on)pilota(n);else
  const tx=Math.min(LX,Math.max(0,ctl.target.x+9600)),tz=Math.min(LZ,Math.max(0,ctl.target.z+14720));if(!anim&&!VL.on){const g=quota(tx,tz)*stato.ex,dy=(g-ctl.target.y)*.2;ctl.target.x=tx-9600;ctl.target.z=tz-14720;if(Math.abs(dy)>.05){ctl.target.y+=dy;cam.position.y+=dy;tocca()}}
  const X=cam.position.x+9600,Z=cam.position.z+14720;if(dentro(X,Z)){const m=quota(X,Z)*stato.ex+12;if(cam.position.y<m){cam.position.y=m;tocca()}}
  for(const t of tasselli)if(t.st==2&&t.own.uHaFoto.value<1){t.own.uHaFoto.value=Math.min(1,(n-t.t0)/350+.01);tocca()}
- if(sporco>0){const dt=n-pn;if(pn&&dt<400)lento=lento*.85+dt*.15;fermoDa=n;if(!ridotto&&lento>45&&pieno()>1){ridotto=true;R.setPixelRatio(1)}sporco--;const q=distVista();cam.near=Math.max(1,Math.min(q*.02,60));cam.updateProjectionMatrix();cam.updateMatrixWorld();passo();aggiorna();R.render(S,cam);disegna()}
+ if(sporco>0){const dt=n-pn;if(pn&&dt<400)lento=lento*.85+dt*.15;if(!soloCielo)fermoDa=n;if(!soloCielo&&!ridotto&&lento>45&&pieno()>1){ridotto=true;R.setPixelRatio(1)}sporco--;const q=distVista();cam.near=Math.max(1,Math.min(q*.02,60));cam.updateProjectionMatrix();cam.updateMatrixWorld();passo();aggiorna();R.render(S,cam);disegna()}
  else if(ridotto&&n-fermoDa>250){ridotto=false;lento=0;R.setPixelRatio(pieno());sporco=1}pn=n;
  if(mouse){const k=mouse.join();if((k!=um||sporco)&&(!VL.on||(++giro%5==0))){um=k;const c=colpisci(...mouse);$('#quota').textContent=c?`${Math.round(quota(...c))} m s.l.m.`:'fuori dal modello'}}}
 /* ---------- edizione natalizia: neve e Babbo Natale ---------- */
@@ -263,7 +272,7 @@ const FIO=Array.from({length:mobile?1400:2600},()=>[Math.random(),Math.random(),
 const babbo=(()=>{ // modello a poche facce, unità in metri, muso verso +x
  const unisci=L=>{const P=[],N=[],K=[],c=new T.Color();for(const[g0,col,x,y,z,rx=0,ry=0,rz=0,sx=1,sy=1,sz=1]of L){const g=g0.index?g0.toNonIndexed():g0.clone();g.applyMatrix4(new T.Matrix4().compose(new T.Vector3(x,y,z),new T.Quaternion().setFromEuler(new T.Euler(rx,ry,rz)),new T.Vector3(sx,sy,sz)));P.push(...g.attributes.position.array);N.push(...g.attributes.normal.array);c.setHex(col,T.LinearSRGBColorSpace);for(let k=0;k<g.attributes.position.count;k++)K.push(c.r,c.g,c.b)}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));g.setAttribute('color',new T.Float32BufferAttribute(K,3));return g};
- const m=new T.ShaderMaterial({side:T.DoubleSide,uniforms:U,vertexShader:`attribute vec3 color;varying vec3 vC,vN;void main(){vC=color;vN=mat3(modelMatrix)*normal;gl_Position=projectionMatrix*viewMatrix*modelMatrix*vec4(position,1.);}`,fragmentShader:`uniform vec3 uSole;varying vec3 vC,vN;void main(){vec3 n=normalize(vN);if(!gl_FrontFacing)n=-n;gl_FragColor=vec4(vC*(.62+.5*max(0.,dot(n,uSole))+.1*n.y),1.);}`});
+ const m=new T.ShaderMaterial({side:T.DoubleSide,uniforms:U,vertexShader:`attribute vec3 color;varying vec3 vC,vN;void main(){vC=color;vN=mat3(modelMatrix)*normal;gl_Position=projectionMatrix*viewMatrix*modelMatrix*vec4(position,1.);}`,fragmentShader:`uniform vec3 uSole;uniform float uGiorno;varying vec3 vC,vN;void main(){vec3 n=normalize(vN);if(!gl_FrontFacing)n=-n;gl_FragColor=vec4(vC*(.62+.5*max(0.,dot(n,uSole))+.1*n.y)*mix(vec3(.62,.66,.80),vec3(1.),uGiorno),1.);}`});
  const B=new T.BoxGeometry(1,1,1),O=new T.SphereGeometry(1,10,8),Y=new T.CylinderGeometry(1,1,1,7),Q=new T.ConeGeometry(1,1,9),G=new T.Group(),mesh=(g,p=G)=>{const o=new T.Mesh(g,m);o.frustumCulled=false;p.add(o);return o};
  const rosso=0xb3201c,oro=0xe8b84a,bianco=0xf7f4ee,legno=0x6b3f22,pelo=0x8a5a34,corno=0xd9c39a,pelle=0xf0c09a,nero2=0x2a2320;
  // slitta, sacco, Babbo Natale
@@ -286,7 +295,7 @@ function incontra(){if(!NAT.on||NAT.giro)return;cam.updateMatrixWorld();const f=
  H=2*D*Math.tan(cam.fov*Math.PI/360),W=H*cam.aspect,len=W*(cam.aspect<1?.5:.27),b=cam.position.clone().addScaledVector(f,D).addScaledVector(su,H*(VL.on?.27:.16));NAT.verso*=-1;
  const c=r.multiplyScalar(NAT.verso),v=new T.Vector3(-f.x,0,-f.z).normalize().multiplyScalar(.22);NAT.giro={t:0,b,c:c.add(v).normalize(),amp:W*.5+len*1.3,s:len/LUNGO,len};babbo.G.scale.setScalar(NAT.giro.s);tocca()}
 const DUR=15;
-function natale(n){if(!NAT.on)return;const dt=Math.min(.1,NAT.t?(n-NAT.t)/1000:0);NAT.t=n;
+function natale(n){if(!NAT.on)return;tempo(n);const dt=Math.min(.1,NAT.t?(n-NAT.t)/1000:0);NAT.t=n;
  if(!NAT.prossimo)NAT.prossimo=n+7000;if(n>NAT.prossimo&&!NAT.giro)incontra();
  const g=NAT.giro;if(g){g.t+=dt/DUR;const k=g.t*2-1,G=babbo.G,s=g.s,x=g.b.clone().addScaledVector(g.c,k*g.amp);x.y+=Math.sin(g.t*9)*g.len*.05+g.len*.1*(1-k*k);const X=x.x+9600,Z=x.z+14720;if(dentro(X,Z)){const m=quota(X,Z)*stato.ex+g.len*.12;if(x.y<m)x.y=m}
   G.position.copy(x).addScaledVector(g.c,-g.len*.5);G.rotation.set(0,Math.atan2(-g.c.z,g.c.x),Math.cos(g.t*9)*.07,'YXZ');G.visible=true;
@@ -299,7 +308,7 @@ function natale(n){if(!NAT.on)return;const dt=Math.min(.1,NAT.t?(n-NAT.t)/1000:0
  if(Math.abs(dx)+Math.abs(dy)+Math.abs(dz)<3){off[0]+=dx-.035*d2;off[1]+=dy+.085*d2;off[2]+=dz}for(let k=0;k<3;k++)off[k]-=Math.floor(off[k]);
  PV.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);const e=PV.elements,fr=q=>q-Math.floor(q)-.5,px=h/(2*Math.tan(cam.fov*Math.PI/360)),t=n/1000;nx.fillStyle='#fff';
  for(const q of FIO){const x=fr(q[0]-off[0]+Math.sin(t*.7+q[4])*.012)*L,y=fr(q[1]-off[1])*L,z=fr(q[2]-off[2]+Math.cos(t*.6+q[4])*.012)*L;const X=x+cam.position.x,Y=y+cam.position.y,Z=z+cam.position.z,W=e[3]*X+e[7]*Y+e[11]*Z+e[15];if(W<L*.03)continue;const sx=((e[0]*X+e[4]*Y+e[8]*Z+e[12])/W+1)*w/2,sy=(1-(e[1]*X+e[5]*Y+e[9]*Z+e[13])/W)*h/2;if(sx<-9||sy<-9||sx>w+9||sy>h+9)continue;
-  const r=Math.min(5,Math.max(1.2,q[3]*L*.0021*px/W));nx.globalAlpha=Math.min(.92,Math.max(.4,1.15-W/L));nx.beginPath();nx.arc(sx,sy,r,0,7);nx.fill()}
+  const r=Math.min(5,Math.max(1.2,q[3]*L*.0021*px/W));nx.globalAlpha=Math.min(.92,Math.max(.4,1.15-W/L))*(.62+.38*U.uGiorno.value);nx.beginPath();nx.arc(sx,sy,r,0,7);nx.fill()}
  // scia dorata e saluto
  NAT.scia=NAT.scia.filter(q=>(q[3]+=d2)<1.8);nx.fillStyle='#ffe08a';for(const q of NAT.scia){nv.set(q[0],q[1],q[2]).project(cam);if(nv.z>1||nv.z<-1)continue;nx.globalAlpha=(1-q[3]/1.8)*.95;const r=1.2+q[4]*2.2,X=(nv.x+1)*w/2,Y=(1-nv.y)*h/2;nx.beginPath();nx.moveTo(X,Y-r*2);nx.lineTo(X+r*.6,Y);nx.lineTo(X,Y+r*2);nx.lineTo(X-r*.6,Y);nx.closePath();nx.fill()}
  nx.globalAlpha=1;if(g&&g.t>.36&&g.t<.68){nv.copy(babbo.G.position);nv.y+=g.s*(VL.on&&w<700?-2.6:4.6);nv.project(cam);if(nv.z<1){nx.font='italic 600 20px Palatino Linotype,Palatino,Georgia,serif';nx.textAlign='center';nx.lineJoin='round';nx.lineWidth=4;nx.strokeStyle='rgba(90,15,12,.9)';const mz=nx.measureText('Oh oh oh! Buon Natale!').width/2+10,X=Math.max(mz,Math.min(w-mz,(nv.x+1)*w/2)),Y=Math.max(30,(1-nv.y)*h/2);nx.strokeText('Oh oh oh! Buon Natale!',X,Y);nx.fillStyle='#fff';nx.fillText('Oh oh oh! Buon Natale!',X,Y)}}}
@@ -324,10 +333,26 @@ function suona(g){if(!SUO.on||!SUO.buf||SUO.ctx.state!='running')return;const c=
  nv.copy(babbo.G.position).project(cam);const x=nv.z<1?nv.x:Math.sign(nv.x)*-1.5;SUO.vol.gain.setTargetAtTime(.9*Math.max(.22,1-Math.abs(x)*.55),c.currentTime,.12);SUO.pan?.pan.setTargetAtTime(Math.max(-.7,Math.min(.7,x*.6)),c.currentTime,.12)}
 $('#suono').onchange=e=>{SUO.on=e.target.checked;try{localStorage.setItem('vc-suono',+SUO.on)}catch(_){}if(SUO.on)sblocca();else zitto()};
 try{if(localStorage.getItem('vc-suono')=='0'){SUO.on=false;$('#suono').checked=false}}catch(e){}
-function festa(v,ricorda){NAT.on=v;NAT.t=0;NAT.prossimo=0;U.uNeve.value=+v;nc.style.display=v?'block':'none';$('#natale').checked=v;$('#chiama').hidden=$('#rigasuono').hidden=!v;if(!v){zitto();NAT.giro=null;NAT.scia=[];babbo.G.visible=false}if(ricorda)try{localStorage.setItem('vc-natale',+v)}catch(e){}tocca()}
+/* ---------- giorno e notte: un ciclo intero ogni 3 minuti ---------- */
+const CICLO=180000,GIO=.55,gr=Math.PI/180,versoCielo=(az,el,v)=>v.set(Math.sin(az*gr)*Math.cos(el*gr),Math.sin(el*gr),-Math.cos(az*gr)*Math.cos(el*gr));
+const SOLE0=U.uSole.value.clone(),lS=new T.Vector3(),lL=new T.Vector3();Object.assign(NAT,{ciclo:true,fase:.1,tc:0,c:0});
+const stelle=(()=>{const n=mobile?1100:1700,P=[],A=[];for(let i=0;i<n;i++){const y=Math.random()*2-1,a=Math.random()*6.2832,r=Math.sqrt(1-y*y);P.push(r*Math.cos(a),y,r*Math.sin(a));A.push(Math.random()**5*2.6+1.1,Math.random()*6.28)}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('dati',new T.Float32BufferAttribute(A,2));
+ const m=new T.Points(g,new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{...U,uT:{value:0},uPx:{value:1}},vertexShader:`attribute vec2 dati;uniform vec3 uCam,uLunaD;uniform float uGiorno,uT,uPx;varying float vA;void main(){vec3 d=normalize(mat3(modelMatrix)*position);vec4 p=projectionMatrix*viewMatrix*vec4(d*70000.+uCam,1.);gl_Position=vec4(p.xy,p.w*.99999,p.w);gl_PointSize=dati.x*uPx*1.7;vA=smoothstep(.45,.0,uGiorno)*smoothstep(.0,.10,d.y)*(.72+.28*sin(uT*1.7+dati.y))*min(1.,dati.x*.62)*step(dot(d,uLunaD),.9992);}`,
+  fragmentShader:`varying float vA;void main(){float r=length(gl_PointCoord-.5);gl_FragColor=vec4(.95,.97,1.,vA*smoothstep(.5,.18,r));}`}));m.frustumCulled=false;m.visible=false;m.rotation.order='ZYX';S.add(m);return m})();
+const sm=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
+function luce(p){const di=p<GIO,k=di?p/GIO:(p-GIO)/(1-GIO),el=di?22*Math.sin(Math.PI*k):-20*Math.sin(Math.PI*k);
+ versoCielo(di?122+116*k:238+244*k,el,U.uSoleD.value);versoCielo(di?250+220*k:110+140*k,di?-15:26*Math.sin(Math.PI*k)-2,U.uLunaD.value);
+ const g=sm(-7,5,el);U.uGiorno.value=g;U.uTram.value=Math.exp(-(((el-.5)/5)**2));lS.copy(U.uSoleD.value);lS.y=Math.max(.05,lS.y)+.38;lL.copy(U.uLunaD.value);lL.y=Math.max(.05,lL.y)+.4;U.uSole.value.copy(lL.normalize()).lerp(lS.normalize(),g).normalize();
+ stelle.visible=g<.5;stelle.rotation.set(.8,p*2.2,0);stelle.material.uniforms.uPx.value=R.getPixelRatio();U.uAstri.value=1}
+function cieloFisso(){U.uGiorno.value=1;U.uTram.value=0;U.uAstri.value=0;U.uSole.value.copy(SOLE0);stelle.visible=false}
+function tempo(n){if(!NAT.ciclo)return;const dt=NAT.tc?Math.min(200,n-NAT.tc):0;NAT.tc=n;NAT.fase=(NAT.fase+dt/CICLO)%1;if(sporco<=0&&n-NAT.c<62)return;NAT.c=n;luce(NAT.fase);stelle.material.uniforms.uT.value=n/1000%1000;if(sporco<=0){sporco=1;soloCielo=true}}
+$('#ciclo').onchange=e=>{NAT.ciclo=e.target.checked;NAT.tc=0;try{localStorage.setItem('vc-ciclo',+NAT.ciclo)}catch(_){}if(!NAT.ciclo)cieloFisso();tocca()};
+try{if(localStorage.getItem('vc-ciclo')=='0'){NAT.ciclo=false;$('#ciclo').checked=false}}catch(e){}
+function festa(v,ricorda){NAT.on=v;NAT.t=0;NAT.prossimo=0;U.uNeve.value=+v;nc.style.display=v?'block':'none';$('#natale').checked=v;$('#chiama').hidden=$('#rigasuono').hidden=$('#rigaciclo').hidden=!v;NAT.tc=0;if(!v){zitto();cieloFisso();NAT.giro=null;NAT.scia=[];babbo.G.visible=false}if(ricorda)try{localStorage.setItem('vc-natale',+v)}catch(e){}tocca()}
 $('#natale').onchange=e=>festa(e.target.checked,true);$('#chiama').onclick=()=>{document.body.classList.remove('aperto');incontra()};
 // dall'8 dicembre all'Epifania parte da sola, salvo scelta diversa di chi la usa
 {let v=null;try{v=localStorage.getItem('vc-natale')}catch(e){}const o=new Date(),g=(o.getMonth()+1)*100+o.getDate();festa(v!=null?v=='1':(g>=1208||g<=106)&&!matchMedia('(prefers-reduced-motion:reduce)').matches)}
 {const t=W3(8300,15900),a=-34*Math.PI/180,b=42*Math.PI/180;ctl.target.copy(t);cam.position.copy(t).add(new T.Vector3(Math.sin(a)*Math.cos(b),Math.sin(b),Math.cos(a)*Math.cos(b)).multiplyScalar(32000))}
-window.__vista={SUO,componi,L:VL,NAT,festa,incontra,babbo,U,lev,posto,trovami,decolla,atterra,vai,VISTE,quota,cam,ctl,R,stato,tasselli,colpisci,volo,E2,punti,tocca,occupato:()=>incarico,fermo:()=>!anim&&!incarico&&sporco<=0};
+window.__vista={luce,stelle,SUO,componi,L:VL,NAT,festa,incontra,babbo,U,lev,posto,trovami,decolla,atterra,vai,VISTE,quota,cam,ctl,R,stato,tasselli,colpisci,volo,E2,punti,tocca,occupato:()=>incarico,fermo:()=>!anim&&!incarico&&sporco<=0};
 requestAnimationFrame(ciclo);$('#avvio').classList.add('via');if(WEB)caricaSfondo();
