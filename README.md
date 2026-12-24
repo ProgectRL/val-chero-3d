@@ -9,7 +9,7 @@ Per averla fra le altre app: su iPhone, in Safari, Condividi e poi «Aggiungi al
 ## Dati e licenze
 
 - **Quote:** DTM 5x5, Regione Emilia-Romagna, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.it). Ritagliate, ricampionate e compresse; bacino e rii laterali sono calcolati da qui.
-- **Edifici, nomi e corso del Chero:** © [collaboratori di OpenStreetMap](https://www.openstreetmap.org/copyright), ODbL. `dati/luoghi.json` è un estratto rielaborato, disponibile con la stessa licenza. Le altezze degli edifici sono stimate.
+- **Edifici, nomi e corso del Chero:** © [collaboratori di OpenStreetMap](https://www.openstreetmap.org/copyright), ODbL. `dati/luoghi.json` è un estratto rielaborato, disponibile con la stessa licenza. Gli edifici e i nomi della Val d'Arda arrivano da [Overture Maps](https://overturemaps.org/) (versione 2026-12-16.0), che unisce OpenStreetMap e Microsoft ML Buildings, entrambi ODbL. Le altezze degli edifici sono stimate. Le mura di Vigoleno e la Rocca di Castell'Arquato sono ricalcate dalle foto aeree, con altezze stimate (mastio della Rocca: 35 m).
 - **Foto aeree:** ortofoto AGEA 2023, lette in diretta dal servizio pubblico del Geoportale della Regione Emilia-Romagna. Non sono contenute in questo repository.
 - **Three.js:** licenza MIT.
 

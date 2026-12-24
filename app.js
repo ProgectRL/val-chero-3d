@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {OrbitControls} from 'three/addons/OrbitControls.js';
 const $=s=>document.querySelector(s), raw=id=>document.getElementById(id).textContent.trim();
-const LX=19200,LZ=29440,TS=1280,NX=15,NZ=23;
+const LX=23040,LZ=29440,TS=1280,NX=18,NZ=23;
 // WEB: versione pubblica, dati in file separati e foto lette dal servizio della Regione
 const WEB=!!window.VC_WEB,mobile=matchMedia('(pointer:coarse)').matches;
 const FILE={dem:'dati/quote.bin',campi:'dati/campi.webp'};
@@ -14,7 +14,7 @@ const V=WEB?await(await fetch('dati/luoghi.json')).json():JSON.parse(raw('vett')
 const buf=new Uint8Array(await new Response(new Blob([await bytes('dem')]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
 function dec(o,W,H){const n=W*H,a=new Float32Array(n),q=new Int32Array(n);
   for(let i=0;i<n;i++){const r=buf[o+i]|buf[o+n+i]<<8,d=(r>>>1)^-(r&1),x=i%W,l=x?q[i-1]:0,u=i>=W?q[i-W]:0,c=x&&i>=W?q[i-W-1]:0;q[i]=(d+l+u-c)&65535;a[i]=q[i]*.025}return a}
-const CW=961,CH=1473,C=dec(0,CW,CH);const FT=new Map();
+const CW=1153,CH=1473,C=dec(0,CW,CH);const FT=new Map();
 V.fine.forEach(([i,j],k)=>FT.set(i+j*NX,dec(CW*CH*2+k*257*257*2,257,257)));
 const bil=(a,W,H,x,y)=>{x=Math.min(Math.max(x,0),W-1.001);y=Math.min(Math.max(y,0),H-1.001);const i=x|0,j=y|0,f=x-i,g=y-j,k=j*W+i;return(a[k]*(1-f)+a[k+1]*f)*(1-g)+(a[k+W]*(1-f)+a[k+W+1]*f)*g};
 function quota(x,z){const i=Math.floor(x/TS),j=Math.floor(z/TS);if(i>=0&&j>=0&&i<NX&&j<NZ){const f=FT.get(i+j*NX);if(f)return bil(f,257,257,(x-i*TS)/5,(z-j*TS)/5)}return bil(C,CW,CH,x/20,z/20)}
@@ -32,9 +32,9 @@ const tex=(img,o={})=>{const t=new T.Texture(img);t.flipY=false;t.generateMipmap
 const nero=new T.DataTexture(new Uint8Array([0,0,0,255]),1,1);nero.needsUpdate=true;
 $('#fase').textContent='Stendo le foto aeree…';
 const bC=await bitmap('campi');let bAll,bV;
-if(WEB){bV=document.createElement('canvas');bV.width=bV.height=2;bAll=document.createElement('canvas');bAll.width=mobile?1500:2400;bAll.height=mobile?2300:3680;sfondoQuote(bAll)}else[bAll,bV]=await Promise.all(['foto','veleia'].map(bitmap));
+if(WEB){bV=document.createElement('canvas');bV.width=bV.height=2;bAll=document.createElement('canvas');bAll.width=mobile?1800:2880;bAll.height=mobile?2300:3680;sfondoQuote(bAll)}else[bAll,bV]=await Promise.all(['foto','veleia'].map(bitmap));
 // finché le foto non arrivano (o senza rete) il terreno è colorato secondo la quota
-function sfondoQuote(c){const w=480,h=736,a=document.createElement('canvas');a.width=w;a.height=h;const g=a.getContext('2d'),I=g.createImageData(w,h),P=[[55,120,142,100],[200,158,160,108],[450,166,140,88],[800,128,102,72],[1300,186,178,164]];
+function sfondoQuote(c){const w=(CW-1)/2,h=736,a=document.createElement('canvas');a.width=w;a.height=h;const g=a.getContext('2d'),I=g.createImageData(w,h),P=[[55,120,142,100],[200,158,160,108],[450,166,140,88],[800,128,102,72],[1300,186,178,164]];
  for(let y=0,k=0;y<h;y++)for(let x=0;x<w;x++,k+=4){const q=C[y*2*CW+x*2];let i=0;while(i<3&&q>P[i+1][0])i++;const f=Math.min(1,Math.max(0,(q-P[i][0])/(P[i+1][0]-P[i][0])));for(let b=0;b<3;b++)I.data[k+b]=P[i][b+1]*(1-f)+P[i+1][b+1]*f;I.data[k+3]=255}g.putImageData(I,0,0);c.getContext('2d').drawImage(a,0,0,c.width,c.height)}
 const SERV='https://servizigis.regione.emilia-romagna.it/arcgis/rest/services/public/Agea2023_RGB/ImageServer/exportImage',XE=550082.5,YN=4980482.5;
 async function foto(x,z,w,h,pw,ph){const u=`${SERV}?bbox=${XE+x},${YN-z-h},${XE+x+w},${YN-z}&bboxSR=7791&imageSR=7791&size=${pw},${ph}&format=jpg&f=image`;const ac=new AbortController(),t=setTimeout(()=>ac.abort(),45000);try{const q=await fetch(u,{signal:ac.signal});if(!q.ok||!/image/.test(q.headers.get('content-type')||''))throw Error('foto '+q.status);return await createImageBitmap(await q.blob())}finally{clearTimeout(t)}}
@@ -56,8 +56,8 @@ uniform sampler2D uAll,uVel,uCampi,uFoto,uRii;uniform float uHaVel,uHaFoto,uModo
 vec3 tinta(float h){vec3 a=vec3(.60,.71,.53),b=vec3(.83,.83,.62),c=vec3(.84,.70,.47),d=vec3(.67,.49,.35),e=vec3(.90,.86,.80);
  return h<200.?mix(a,b,smoothstep(55.,200.,h)):h<450.?mix(b,c,(h-200.)/250.):h<800.?mix(c,d,(h-450.)/350.):mix(d,e,smoothstep(800.,1300.,h));}
 float linea(float v,float w){float f=fwidth(v);return(1.-smoothstep(w-.5,w+.6,abs(fract(v-.5)-.5)/max(f,1e-6)))*(1.-smoothstep(.16,.42,f));}
-void main(){vec2 g=vL/vec2(19200.,29440.);vec3 c;vec3 n=normalize(vN);float l=max(0.,dot(n,uSole));
- vec4 k=texture2D(uCampi,(vL+2.5)/vec2(19200.,29440.));float px=max(length(dFdx(vL)),length(dFdy(vL)));float pm=min(length(dFdx(vL)),length(dFdy(vL)));
+void main(){vec2 g=vL/vec2(${LX}.,29440.);vec3 c;vec3 n=normalize(vN);float l=max(0.,dot(n,uSole));
+ vec4 k=texture2D(uCampi,(vL+2.5)/vec2(${LX}.,29440.));float px=max(length(dFdx(vL)),length(dFdy(vL)));float pm=min(length(dFdx(vL)),length(dFdy(vL)));
  if(uModo<.5){c=uHaFoto>.0?mix(texture2D(uAll,g).rgb,texture2D(uFoto,vUv).rgb,uHaFoto):texture2D(uAll,g).rgb;
   vec2 q=(vL-vec2(${VELP[0].toFixed(2)},${VELP[1].toFixed(2)}))/${VELP[2]};vec2 m=smoothstep(vec2(0.),vec2(.04),q)*smoothstep(vec2(0.),vec2(.04),1.-q);vec3 vv=texture2D(uVel,q).rgb;c=mix(c,vv,m.x*m.y*uHaVel);
   float lu=dot(c,vec3(.3,.59,.11));vec3 cn=c;c=pow(c,vec3(.84))*(.72+.56*l);
@@ -108,7 +108,7 @@ const fr=new T.Frustum(),M4=new T.Matrix4(),bx=new T.Box3();
 function aggiorna(){cicli++;const e=stato.ex,p=cam.position;M4.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);fr.setFromProjectionMatrix(M4);const voglio=[],mx=mobile?[260,1100,4000,4000]:stato.libero()?[420,1500,4500,4000]:[900,2600,8000,7000];let nuove=0;
  for(const t of tasselli){const x=t.i*TS-9600,z=t.j*TS-14720;bx.min.set(x,Math.min(-150,t.lo*e-40),z);bx.max.set(x+TS,t.hi*e+60,z+TS);t.vis=fr.intersectsBox(bx);
   bx.min.y=t.lo*e;const d=bx.distanceToPoint(p);t.d=d;t.m.visible=t.vis;if(t.vis){const n=t.F?(d<mx[0]?257:d<mx[1]?129:d<mx[2]?65:33):(d<mx[3]?65:d<14000?33:17);if(n!=t.n&&(t.lod[n]||!t.n||!stato.libero()||nuove++<1)){t.n=n;t.m.geometry=geo(t,n)}}
-  if(t.F&&t.vis&&d<4200&&stato.modo==0){t.uso=cicli;if(!t.st||(t.st==3&&performance.now()>t.riprova))voglio.push(t)}
+  if((t.F||t.casa)&&t.vis&&d<4200&&stato.modo==0){t.uso=cicli;if(!t.st||(t.st==3&&performance.now()>t.riprova))voglio.push(t)}
   if(t.casa)t.casa.visible=stato.case&&t.vis&&d<6500}
  if(WEB&&!velSt&&Math.hypot(p.x-(VELP[0]+205-9600),p.z-(VELP[1]+205-14720))<2200)caricaVeleia();
  voglio.sort((a,b)=>a.d-b.d);for(const t of voglio){if(incarico>=(stato.libero()?1:3))break;carica(t)}}
@@ -117,7 +117,7 @@ async function carica(t){t.st=1;incarico++;try{const n=mobile?1024:2048,b=WEB?aw
 let avvisato=false;function avviso(t,ms=6000){const a=$('#avviso');if(!a)return;a.textContent=t;a.classList.add('su');clearTimeout(avviso.t);avviso.t=setTimeout(()=>a.classList.remove('su'),ms)}
 function avvisaFoto(){if(!avvisato){avvisato=true;avviso('Foto aeree non raggiungibili: il terreno è colorato secondo la quota.')}}
 async function caricaSfondo(){const L=[];for(let j=0;j<4;j++)for(let i=0;i<3;i++)L.push([i,j]);L.sort((a,b)=>Math.abs(a[0]-1)-Math.abs(b[0]-1));const g=bAll.getContext('2d'),w=bAll.width/3,h=bAll.height/4;let ok=0,t=0;
- const posa=async()=>{for(let q;q=L.shift();){try{const b=await foto(q[0]*6400,q[1]*7360,6400,7360,w,h);g.drawImage(b,q[0]*w,q[1]*h);b.close?.();ok++;if(performance.now()-t>1500||!L.length){t=performance.now();U.uAll.value.needsUpdate=true;tocca()}}catch(e){avvisaFoto()}}};
+ const posa=async()=>{for(let q;q=L.shift();){try{const b=await foto(q[0]*LX/3,q[1]*7360,LX/3,7360,w,h);g.drawImage(b,q[0]*w,q[1]*h);b.close?.();ok++;if(performance.now()-t>1500||!L.length){t=performance.now();U.uAll.value.needsUpdate=true;tocca()}}catch(e){avvisaFoto()}}};
  await Promise.all([posa(),posa(),posa()]);if(ok){U.uAll.value.needsUpdate=true;tocca()}if(ok<12&&!navigator.onLine)addEventListener('online',()=>{avvisato=false;caricaSfondo()},{once:true})}
 let velSt=0;async function caricaVeleia(){velSt=1;try{const n=mobile?1024:2048;U.uVel.value=tex(await foto(VELP[0],VELP[1],VELP[2],VELP[2],n,n));U.uHaVel.value=1;tocca()}catch(e){setTimeout(()=>{velSt=0},20000)}}
 
@@ -197,9 +197,19 @@ function chiesa(tri){
   const R=1.35,V=k=>{const g=(k+.5)*Math.PI/4;return[x+R*Math.cos(g),a+x+R*Math.sin(g)]};for(let k=0;k<8;k++){const A=V(k),B=V(k+1),g=(k+1)*Math.PI/4,n=NS(Math.cos(g),Math.sin(g));n[1]=.2;tri(p(...A,17.6),p(...B,17.6),p(x,a+x,23.4),{c:PB,n})}
   cassa(x-.14,x+.14,a+x-.14,a+x+.14,23,23.35,RO);ferro(x,a+x,23.3,1.5,.36)}
 }
+/* ---------- mura e torri merlate di Vigoleno e Castell'Arquato: piante dalle foto aeree, altezze stimate ---------- */
+function fortezza(tri,m){const H=m[1]/10,p=[];for(let k=2;k<m.length;k+=2)p.push([m[k]/10,m[k+1]/10]);const torre=m[0]==1,n=p.length,PI={c:[.7,.64,.54+6]},PI2={c:[.7,.64,.54+6],up:1},g=p.map(q=>quota(...q)),yt=Math.max(...g)+H,q4=(a,b,c,d,o)=>{tri(a,b,c,o);tri(a,c,d,o)};
+ for(let i=0;i<(torre?n:n-1);i++){const a=p[i],b=p[(i+1)%n],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<.5)continue;const ux=(b[0]-a[0])/L,uz=(b[1]-a[1])/L,s=torre?.5:1.3,y=torre?yt:Math.max(g[i],g[(i+1)%n])+H,y0=Math.min(g[i],g[(i+1)%n],quota((a[0]+b[0])/2,(a[1]+b[1])/2))-3;
+  const P=(t,o,h)=>[a[0]+ux*t-uz*o,h,a[1]+uz*t+ux*o],h=s/2;
+  for(const o of[-h,h])q4(P(-h,o,y0),P(L+h,o,y0),P(L+h,o,y),P(-h,o,y),PI);q4(P(-h,-h,y),P(L+h,-h,y),P(L+h,h,y),P(-h,h,y),PI2);for(const t of[-h,L+h])q4(P(t,-h,y0),P(t,h,y0),P(t,h,y),P(t,-h,y),PI);
+  // merli a coda di rondine
+  const N=Math.max(1,Math.round(L/2.1)),w=L/N*.52;for(let k=0;k<N;k++){const t=(k+.5)*L/N-w/2,A=[[0,0],[w,0],[w,1.5],[w/2,.95],[0,1.5]];for(const o of torre?[-.25,.25]:[-h,-h+.5])for(const f of[[0,1,3],[1,2,3],[0,3,4]])tri(...f.map(j=>P(t+A[j][0],o,y+A[j][1])),PI);
+   const o0=torre?-.25:-h,o1=o0+.5;for(const[c,d]of[[1,2],[2,3],[3,4],[4,0]])q4(P(t+A[c][0],o0,y+A[c][1]),P(t+A[d][0],o0,y+A[d][1]),P(t+A[d][0],o1,y+A[d][1]),P(t+A[c][0],o1,y+A[c][1]),c==1||c==4?PI:PI2)}}
+ if(torre)for(const f of T.ShapeUtils.triangulateShape(p.map(q=>new T.Vector2(q[0],q[1])),[]))tri(...f.map(k=>[p[k][0],yt-.1,p[k][1]]),PI2)}
+const MURA=new Map();for(const m of V.mura||[]){const id=Math.floor(m[2]/10/TS)+Math.floor(m[3]/10/TS)*NX;(MURA.get(id)||MURA.set(id,[]).get(id)).push(m)}
 {const per=new Map();for(const b of V.edifici){const n=(b.length-2)/2;let x=0,z=0;for(let k=0;k<n;k++){x+=b[2+2*k]/10/n;z+=b[3+2*k]/10/n}const id=Math.floor(x/TS)+Math.floor(z/TS)*NX;(per.get(id)||per.set(id,[]).get(id)).push(b)}
  for(const[id,L]of per){const P=[],N=[],K=[],BO=[];const tri=(a,b,c,col)=>{const u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],v=[c[0]-a[0],c[1]-a[1],c[2]-a[2]];let n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];const l=Math.hypot(...n)||1;let s=1/l;if(col.up&&n[1]<0)s=-s;if(col.n){n=col.n;s=1/Math.hypot(...n)}for(const q of[a,b,c]){BO.push(col.y==null?99:Math.max(0,col.y-q[1]),col.se||0);P.push(q[0]-9600,q[1],q[2]-14720);N.push(n[0]*s,n[1]*s,n[2]*s);K.push(col.c[0],col.c[1],col.c[2])}};
-  const SMT=SM(8,12);if(id==Math.floor(SMT[0]/TS)+Math.floor(SMT[1]/TS)*NX)chiesa(tri);
+  const SMT=SM(8,12);if(id==Math.floor(SMT[0]/TS)+Math.floor(SMT[1]/TS)*NX)chiesa(tri);for(const m of MURA.get(id)||[])fortezza(tri,m);
   for(const b of L){const H=b[0]/10,cr=b[1],tetto={up:1,c:[(cr>>16)/255*1.02,(cr>>8&255)/255,(cr&255)/255]},muro={c:[.86,.79,.68]};let p=[];for(let k=2;k<b.length;k+=2)p.push([b[k]/10,b[k+1]/10]);
    if(smQui(p.reduce((a,q)=>a+q[0],0)/p.length,p.reduce((a,q)=>a+q[1],0)/p.length)){(window.__sm=window.__sm||[]).push(b);continue}
    let ar=0;p.forEach((a,k)=>{const c=p[(k+1)%p.length];ar+=a[0]*c[1]-c[0]*a[1]});if(ar<0)p.reverse();
@@ -212,12 +222,13 @@ function chiesa(tri){
 
 /* ---------- etichette ---------- */
 const pv=(a,b)=>[VELP[0]+a/1932*409.6,VELP[1]+b/1932*409.6];
+const CAVALIERE='<svg xmlns="http://www.w3.org/2000/svg" width="288" height="400" viewBox="0 0 72 100"><defs><linearGradient id="a" x1="0" x2="1"><stop offset="0" stop-color="#f4f7fa"/><stop offset=".45" stop-color="#b9c4ce"/><stop offset="1" stop-color="#6d7b88"/></linearGradient></defs><g stroke="#1b1f26" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M37 12C36 3 47 0 57 5C64 9 66 18 62 25C59 17 50 12 39 16Z" fill="#c4161c"/><path d="M12 97V8" stroke-width="4.6"/><path d="M12 96V9" stroke="#8a5a2b" stroke-width="2.2"/><path d="M12 1L16 12H8Z" fill="url(#a)"/><path d="M25 64L23 90L16 97H34L36 72L38 97H56L49 90L48 64Z" fill="url(#a)"/><path d="M24 80H35M37.5 80H49" fill="none"/><path d="M22 40L18 72Q37 79 55 72L51 40Z" fill="#8e1b1b"/><path d="M21 37Q36 30 52 37L49 60Q36 65 24 60Z" fill="url(#a)"/><path d="M36.500 35V62" fill="none"/><path d="M22 37Q13 38 13 47L10 56L16 60L24 50Z" fill="url(#a)"/><circle cx="12.500" cy="57" r="4.200" fill="url(#a)"/><path d="M24 14Q25 8 36 8Q48 8 49 15L48 31Q37 38 25 31Z" fill="url(#a)"/><path d="M23 19H50V24H39V34H34V24H23Z" fill="#dfe6ec"/><path d="M27 21.500H34M39 21.500H46" stroke-width="2.600"/><path d="M40 42Q53 44 66 42Q68 66 53 78Q38 66 40 42Z" fill="#c4161c"/><path d="M53 45V74M43 55H63.500" stroke="#fff6e0" stroke-width="5" stroke-linecap="butt"/><path d="M40 42Q53 44 66 42Q68 66 53 78Q38 66 40 42Z" fill="none"/></g></svg>';
 const E2=[];const ag=(n,x,z,t,r,max,extra={})=>E2.push({n,x,z,t,r,max,h:quota(x,z),...extra});
 ag('Veleia Romana',...pv(1045,985),'veleia',1000,1e9);
 ag('Foro',...pv(1045,985),'scavo',900,1100);ag('Terme',...pv(830,1330),'scavo',890,1100);ag('Quartiere di abitazioni',...pv(965,1250),'scavo',880,900);ag('Cisterna, detta anfiteatro',...pv(1465,1290),'scavo',870,1100);
 for(const[n,k,pop,x,z,ele]of V.luoghi){if(/^Vel+eia Romana$/.test(n))continue;const monte=k=='peak'||k=='saddle'||k=='pass';if(monte&&/^(inferno|sbarrata)$/.test(n))continue;
- const g=/^(Carpaneto|Gropparello|Lugagnano|Morfasso|Castell'Arq|Roveleto)/.test(n);const t=monte?'monte':/castle|ruins/.test(k)?'rocca':g?'centro':'luogo';
- const N=n[0].toUpperCase()+n.slice(1);ag(t=='monte'?`${N}  ${ele||Math.round(quota(x,z))}`:N,x,z,t,g?800:monte?(+ele>1000||/Guselli/.test(n)?500:200):100+pop+(n=='Rustigazzo'||n=='Chero'?350:0)+(t=='rocca'?80:0),g?60000:/Obolo|Guselli/.test(n)?30000:pop>=60||n=='Chero'||n=='Rustigazzo'||n=='Magnano'?16000:monte?9000:pop>12?6500:t=='rocca'?6000:3500)}
+ const g=/^(Carpaneto|Gropparello|Lugagnano|Morfasso|Castell'Arq|Vernasca|Vigoleno|Fiorenzuola|Roveleto)/.test(n);const t=monte?'monte':/castle|ruins/.test(k)?'rocca':g?'centro':'luogo';
+ const N=n[0].toUpperCase()+n.slice(1),cav=/^(Castell'Arquato|Vigoleno)$/.test(n)?{cav:1}:{};ag(t=='monte'?`${N}  ${ele||Math.round(quota(x,z))}`:N,x,z,t,g?800:monte?(+ele>1000||/Guselli/.test(n)?500:200):100+pop+(n=='Rustigazzo'||n=='Chero'?350:0)+(t=='rocca'?80:0),g?60000:/Obolo|Guselli/.test(n)?30000:pop>=60||/Mignano|Vezzolacca/.test(n)||n=='Chero'||n=='Rustigazzo'||n=='Magnano'?16000:monte?9000:pop>12?6500:t=='rocca'?6000:3500,cav)}
 // nomi indicati da chi conosce la valle, assenti in OpenStreetMap
 ag('Chiesa di San Michele',...SM(1.7,10.1),'luogo',360,5000,{rosso:1,h:quota(...SM(-2,5))+25});ag('Presepe',...SM(-9,5.4),'scavo',355,260,{nat:1,h:quota(...SM(-9,5.4))+9});ag('Uccellaia',5099,22637,'luogo',330,9000);ag('Pedrini',5318,22325,'luogo',340,9000);
 E2.sort((a,b)=>b.r-a.r);
@@ -232,11 +243,13 @@ const pr=(x,y,z)=>{v3.set(x-9600,y*stato.ex,z-14720).project(cam);return v3.z>1|
 const visti=new Map();
 function coperto(x,y,z,alza){if(!stato.libero())return coperto0(x,y,z,alza);const k=x*31+z,o=visti.get(k);if(o&&cicli-o[0]<o[2])return o[1];if(visti.size>4000)visti.clear();const c=coperto0(x,y,z,alza);visti.set(k,[cicli,c,8+((x+z)&7)]);return c}
 function coperto0(x,y,z,alza){const p=cam.position,X=x-9600,Y=y*stato.ex+alza,Z=z-14720,d=Math.hypot(X-p.x,Y-p.y,Z-p.z),n=Math.min(90,12+(d/110|0));for(let k=1;k<n;k++){const f=Math.pow(k/n,.8)*.985,a=p.x+(X-p.x)*f+9600,b=p.z+(Z-p.z)*f+14720;if(dentro(a,b)&&quota(a,b)*stato.ex>p.y+(Y-p.y)*f+d*.0012)return true}return false}
+// cavaliere in armatura accanto ai nomi dei borghi medievali
+const CAV=new Image();CAV.onload=()=>tocca();CAV.src='data:image/svg+xml,'+encodeURIComponent(CAVALIERE);
 function disegna(){cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,vw,vh);const occ=[],libero=(a,b,c,d)=>{for(const o of occ)if(a<o[2]&&c>o[0]&&b<o[3]&&d>o[1])return false;occ.push([a,b,c,d]);return true};
  cx.textBaseline='middle';cx.lineJoin='round';const p=cam.position;
  if(stato.luoghi)for(const e of E2){if(e.nat&&U.uNeve.value<.5)continue;const d=Math.hypot(e.x-9600-p.x,e.h*stato.ex-p.y,e.z-14720-p.z);if(d>e.max||(e.t=='veleia'&&d<1000))continue;const s=pr(e.x,e.h,e.z);if(!s||s[0]<-60||s[0]>vw+60||s[1]<0||s[1]>vh)continue;
   const ve=e.t=='veleia',alto=ve?46:e.t=='scavo'?30:e.t=='centro'?20:12;cx.font=ve?'600 19px Palatino Linotype,Palatino,Georgia,serif':e.t=='centro'?'600 14px Palatino Linotype,Georgia,serif':e.t=='monte'?'italic 12.5px Palatino Linotype,Georgia,serif':e.t=='scavo'?'600 13.5px Palatino Linotype,Georgia,serif':(e.rosso?'700 15px':'13px')+' Palatino Linotype,Georgia,serif';
-  const w=cx.measureText(e.n).width,x=s[0],y=s[1]-alto,m=ve?10:4;if(occ.some(o=>x-w/2-m<o[2]&&x+w/2+m>o[0]&&y-10<o[3]&&s[1]>o[1]))continue;if(!ve&&coperto(e.x,e.h,e.z,12))continue;libero(x-w/2-m,y-11,x+w/2+m,y+11);
+  const w=cx.measureText(e.n).width,x=s[0],y=s[1]-alto,m=ve?10:4,ch=e.cav&&CAV.naturalWidth?(d<1500?62:d<9000?52:44):0,cw=ch*.72;if(occ.some(o=>x-w/2-m-cw<o[2]&&x+w/2+m>o[0]&&y-10<o[3]&&s[1]>o[1]))continue;if(!ve&&coperto(e.x,e.h,e.z,12))continue;libero(x-w/2-m,y-11,x+w/2+m,y+11);if(ch){occ.push([x-w/2-m-cw,y+11-ch,x-w/2-m,y+11]);cx.drawImage(CAV,x-w/2-3-cw,y+11-ch,cw,ch)}
   cx.strokeStyle=ve||e.t=='scavo'?'#f6cc5b':'rgba(255,250,235,.85)';cx.lineWidth=ve?2:1.1;cx.beginPath();cx.moveTo(x,s[1]);cx.lineTo(x,y+9);cx.stroke();cx.fillStyle=cx.strokeStyle;cx.beginPath();if(e.t=='monte'){cx.moveTo(x,s[1]-5);cx.lineTo(x+4,s[1]+2);cx.lineTo(x-4,s[1]+2)}else cx.arc(x,s[1],ve?4.5:2.4,0,7);cx.fill();
   if(ve){cx.fillStyle='#7c1f1a';cx.beginPath();cx.roundRect(x-w/2-m,y-14,w+2*m,28,4);cx.fill();cx.strokeStyle='#f6cc5b';cx.lineWidth=1.3;cx.stroke();cx.fillStyle='#fff3d2'}else{cx.strokeStyle=e.rosso?'rgba(255,250,240,.96)':'rgba(24,26,20,.82)';cx.lineWidth=e.rosso?4.6:3.4;cx.strokeText(e.n,x-w/2,y);cx.fillStyle=e.rosso?'#c4161c':e.t=='scavo'?'#ffe08a':'#fffaf0'}cx.fillText(e.n,x-w/2,y+(ve?1:0))}
  if(curveSu()&&stato.quote){const I=U.uPasso.value*U.uOgni.value;cx.font='600 11.5px Georgia,serif';let n=0,prove=0;const scuro=stato.modo==0;
@@ -325,7 +338,7 @@ function pilota(n){const dt=Math.min(.1,VL.t?(n-VL.t)/1000:0);VL.t=n;const p=cam
  av.set(-Math.sin(VL.yaw)*Math.cos(VL.pitch),Math.sin(VL.pitch),-Math.cos(VL.yaw)*Math.cos(VL.pitch));lt.set(Math.cos(VL.yaw),0,-Math.sin(VL.yaw));vv.set(0,0,0);
  vv.addScaledVector(av,k.has('av')-k.has('in')).addScaledVector(lt,k.has('dx')-k.has('sx'));vv.y+=k.has('su')-k.has('giu');vv.addScaledVector(av,-lev.m[1]).addScaledVector(lt,lev.m[0]);if(vv.lengthSq()>1)vv.normalize();vv.multiplyScalar(base);
  VL.v.lerp(vv,1-Math.exp(-dt*(vv.lengthSq()?3.2:4.5)));if(VL.v.length()<.05)VL.v.set(0,0,0);else{p.addScaledVector(VL.v,dt);tocca()}
- p.x=Math.min(9590,Math.max(-9590,p.x));p.z=Math.min(14710,Math.max(-14710,p.z));p.y=Math.min(14000,Math.max(suolo()+6,p.y));
+ p.x=Math.min(LX-9610,Math.max(-9590,p.x));p.z=Math.min(14710,Math.max(-14710,p.z));p.y=Math.min(14000,Math.max(suolo()+6,p.y));
  const roll=Math.max(-.12,Math.min(.12,-VL.v.dot(lt)/Math.max(base,1)*.07));cam.rotation.set(VL.pitch,VL.yaw,roll,'YXZ');mouse=[vw/2,vh/2];
  $('#vq').textContent=Math.round(p.y/stato.ex)+' m s.l.m.';$('#va').textContent=Math.round((p.y-suolo())/stato.ex)+' m dal suolo';$('#vv').textContent=Math.round(VL.v.length()*3.6)+' km/h'}
 stato.libero=()=>VL.on;$('#libero').onclick=decolla;$('#esci').onclick=atterra;$('#vola2').onclick=decolla;
