@@ -287,11 +287,11 @@ $('#apri2').onclick=$('#apri3').onclick=e=>{document.body.classList.toggle('aper
 function misura(){vw=innerWidth;vh=innerHeight;dpr=Math.min(devicePixelRatio,2);R.setSize(vw,vh,false);ov.width=vw*dpr;ov.height=vh*dpr;cam.aspect=vw/vh;cam.fov=vw<vh?58:42;const sp=vw>900&&!mobile&&!stato.libero()?140:0;sp?cam.setViewOffset(vw,vh,-sp,0,vw,vh):cam.clearViewOffset();cam.updateProjectionMatrix();tocca()}addEventListener('resize',misura);misura();
 const PASSI={5:5,10:5,25:4,50:5,100:5};
 /* ---------- volo libero: mouse per guardare, W A S D per muoversi ---------- */
-const VL={on:false,preso:false,yaw:0,pitch:0,v:new T.Vector3(),molt:1,linee:'poche',t:0,k:new Set(),trascina:false};
+const VL={on:false,preso:false,yaw:0,pitch:0,v:new T.Vector3(),molt:1,linee:'spente',t:0,k:new Set(),trascina:false};
 const TASTI={KeyW:'av',ArrowUp:'av',KeyS:'in',ArrowDown:'in',KeyA:'sx',ArrowLeft:'sx',KeyD:'dx',ArrowRight:'dx',KeyE:'su',Space:'su',KeyQ:'giu',ShiftLeft:'turbo',ShiftRight:'turbo'};
 const suolo=()=>quota(cam.position.x+9600,cam.position.z+14720)*stato.ex,aTerra=()=>cam.position.y-suolo();
-// in volo le linee di altitudine partono rade, una ogni 100 m, qualunque sia la scelta nel pannello
-const curveSu=()=>VL.on?VL.linee!='spente':stato.curve,GIRO={poche:'spente',spente:'fitte',fitte:'poche'};
+// in volo le linee di altitudine partono spente, qualunque sia la scelta nel pannello; il tasto le accende, prima rade e poi fitte
+const curveSu=()=>VL.on?VL.linee!='spente':stato.curve,GIRO={spente:'poche',poche:'fitte',fitte:'spente'};
 function lineeVolo(v){VL.linee=v;U.uCurve.value=+curveSu();$('#linee').textContent='Linee: '+(v=='poche'?'100 m':v);tocca()}
 // velocità: cursore, rotella e tasti agiscono sullo stesso moltiplicatore, da ×0,05 a ×4
 function velocita(m,daCursore){VL.molt=Math.min(4,Math.max(.05,m));if(Math.abs(VL.molt-1)<.04)VL.molt=1;const l=Math.log(VL.molt);if(!daCursore)$('#vr').value=Math.round(100*l/(l<0?-Math.log(.05):Math.log(4)));$('#vx').textContent='×'+VL.molt.toLocaleString('it',{maximumFractionDigits:VL.molt<1?2:1})}
@@ -301,7 +301,7 @@ const aggancia=()=>{try{const q=canvas.requestPointerLock();q&&q.catch&&q.catch(
 function decolla(e){if(VL.on)return;ferma();document.activeElement?.blur?.();
  if(aTerra()>2500){const a=[9238,15657],b=[7026,21085];cam.position.copy(W3(...a,330));VL.yaw=Math.atan2(-(b[0]-a[0]),-(b[1]-a[1]));VL.pitch=-.16}
  else{const d=cam.getWorldDirection(new T.Vector3());VL.yaw=Math.atan2(-d.x,-d.z);VL.pitch=Math.asin(Math.max(-1,Math.min(1,d.y)))}
- VL.on=true;VL.v.set(0,0,0);VL.k.clear();VL.t=0;lineeVolo('poche');ctl.enabled=false;document.body.classList.add('libero');misura();document.body.classList.remove('aperto');if(!mobile&&e)aggancia()}
+ VL.on=true;VL.v.set(0,0,0);VL.k.clear();VL.t=0;lineeVolo('spente');ctl.enabled=false;document.body.classList.add('libero');misura();document.body.classList.remove('aperto');if(!mobile&&e)aggancia()}
 function atterra(){if(!VL.on)return;VL.k.clear();VL.trascina=false;lev.m=[0,0];lev.g=[0,0];let q=colpisci(vw/2,vh/2);const p=cam.position,h=Math.max(150,aTerra());
  if(q&&Math.hypot(q[0]-9600-p.x,q[1]-14720-p.z)>h*8)q=null;
  if(!q){const d=Math.max(300,h*2.5);q=[p.x+9600-Math.sin(VL.yaw)*d,p.z+14720-Math.cos(VL.yaw)*d]}
@@ -451,7 +451,7 @@ const presepe=(()=>{const P=[],N=[],K=[],V=T.Vector3,M4=T.Matrix4,ME=(x,y,z,rx=0
  m.matrixAutoUpdate=false;m.frustumCulled=false;m.visible=false;S.add(m);const k=1.3;let ue=0;
  const posa=()=>{ue=U.uEx.value;m.matrix.makeBasis(new V(.471*k,0,.882*k),new V(0,k,0),new V(-.882*k,0,.471*k)).setPosition(c[0]-9600,y*ue,c[1]-14720);m.matrixWorldNeedsUpdate=true};posa();
  return{m,c,y,tri:P.length/9,passo:n=>{const d=Math.hypot(cam.position.x-c[0]+9600,cam.position.y-y*U.uEx.value,cam.position.z-c[1]+14720);m.visible=NAT.on&&d<2500;if(m.visible){if(ue!=U.uEx.value)posa();m.material.uniforms.uT.value=n/1000%1000}}}})();
-function natale(n){if(!NAT.on)return;tempo(n);lucine.passo(n);presepe.passo(n);musica(n);const dt=Math.min(.1,NAT.t?(n-NAT.t)/1000:0);NAT.t=n;
+function natale(n){invito(n);if(!NAT.on)return;tempo(n);lucine.passo(n);presepe.passo(n);musica(n);const dt=Math.min(.1,NAT.t?(n-NAT.t)/1000:0);NAT.t=n;
  if(!NAT.prossimo)NAT.prossimo=n+7000;if(n>NAT.prossimo&&!NAT.giro)incontra();
  const g=NAT.giro;if(g){g.t+=dt/DUR;const k=g.t*2-1,G=babbo.G,s=g.s,x=g.b.clone().addScaledVector(g.c,k*g.amp);x.y+=Math.sin(g.t*9)*g.len*.05+g.len*.1*(1-k*k);const X=x.x+9600,Z=x.z+14720;if(dentro(X,Z)){const m=quota(X,Z)*stato.ex+g.len*.12;if(x.y<m)x.y=m}
   G.position.copy(x).addScaledVector(g.c,-g.len*.5);G.rotation.set(0,Math.atan2(-g.c.z,g.c.x),Math.cos(g.t*9)*.07,'YXZ');G.visible=true;
@@ -506,9 +506,9 @@ function canta(B,HZ){const GRADI={C:[0,4,7],F:[5,9,0],G:[7,11,2],a:[9,0,4],D:[2,
  // stesso volume medio per tutti i brani, con entrata e uscita in dissolvenza
  let z=0,mx=0;for(const d of O)for(let i=0;i<N;i++){z+=d[i]*d[i];mx=Math.max(mx,Math.abs(d[i]))}const k=Math.min(.16/Math.sqrt(z/2/N),.92/mx);for(const d of O)for(let i=0;i<N;i++)d[i]*=k*Math.min(1,i/HZ/.5,(N-i)/HZ/1.5);
  return{O,V,t0,tempi:[t,u]}}
-function coro(B){return new Promise((si,no)=>{const fatto=r=>{const b=SUO.ctx.createBuffer(2,r.O[0].length,HZ);r.O.forEach((d,i)=>b.getChannelData(i).set(d));si(b)},qui=()=>{try{fatto(canta(B,HZ))}catch(e){no(e)}};let w,u;
+function coro(B){return new Promise((si,no)=>{const qui=()=>{try{si(canta(B,HZ))}catch(e){no(e)}};let w,u;
  try{u=URL.createObjectURL(new Blob([canta+';onmessage=e=>{const r=canta(e.data[0],e.data[1]);postMessage(r,r.O.map(x=>x.buffer))}'],{type:'text/javascript'}));w=new Worker(u)}catch(e){qui();return}
- const via=()=>{w.terminate();URL.revokeObjectURL(u)};w.onmessage=e=>{via();fatto(e.data)};w.onerror=()=>{via();qui()};w.postMessage([B,HZ])})}
+ const via=()=>{w.terminate();URL.revokeObjectURL(u)};w.onmessage=e=>{via();si(e.data)};w.onerror=()=>{via();qui()};w.postMessage([B,HZ])})}
 /* ---------- campanelle: ritornello di Jingle Bells (1857, pubblico dominio) sintetizzato qui, nessuna registrazione ---------- */
 const HC=32000,BATT=.36;
 function componi(){const o=new Float32Array(HC*15),M=[[76,1],[76,1],[76,2],[76,1],[76,1],[76,2],[76,1],[79,1],[72,1.5],[74,.5],[76,4],[77,1],[77,1],[77,1.5],[77,.5],[77,1],[76,1],[76,1],[76,.5],[76,.5],[79,1],[79,1],[77,1],[74,1],[72,4]];
@@ -522,7 +522,10 @@ const SUO={ctx:null,buf:null,src:null,vol:null,pan:null,on:true};
 function sblocca(){if(!NAT.on||!(SUO.on||MUS.on||(VOCE.on&&!!VOCE.dati)))return;try{if(!SUO.ctx){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const c=SUO.ctx=new A();SUO.vol=c.createGain();SUO.vol.gain.value=0;SUO.pan=c.createStereoPanner?.();if(SUO.pan)SUO.vol.connect(SUO.pan).connect(c.destination);else SUO.vol.connect(c.destination);
   setTimeout(()=>{const d=componi(),b=c.createBuffer(1,d.length,HC);b.getChannelData(0).set(d);SUO.buf=b},50)}
  if(SUO.ctx.state!='running'&&!document.hidden)SUO.ctx.resume().catch(()=>{})}catch(e){}}
-for(const e of['pointerup','touchend','click','keydown'])addEventListener(e,sblocca,{capture:true,passive:true});
+for(const e of['pointerdown','pointerup','touchend','click','keydown'])addEventListener(e,sblocca,{capture:true,passive:true});
+// iPhone e iPad non contano come gesto un dito che trascina, cioè le levette (WebKit 212117): finché l'audio è bloccato un tasto invita a toccare
+const INV={da:0};$('#audio').onclick=()=>{INV.da=performance.now()+4000};
+function invito(n){if(!INV.da)INV.da=n+1500;const v=NAT.on&&(SUO.on||MUS.on)&&SUO.ctx?.state!='running'&&n>INV.da,b=$('#audio');if(b.hidden==v)b.hidden=!v}
 document.addEventListener('visibilitychange',()=>{if(!SUO.ctx)return;if(document.hidden)SUO.ctx.suspend();else if(NAT.on&&(SUO.on||MUS.on||(VOCE.on&&!!VOCE.dati)))SUO.ctx.resume().catch(()=>{})});
 function zitto(){if(SUO.src){try{SUO.src.stop()}catch(e){}SUO.src=null}}
 function suona(g){if(!SUO.on||!SUO.buf||SUO.ctx.state!='running')return;const c=SUO.ctx;if(!SUO.src&&!g.suonato){g.suonato=true;const s=SUO.src=c.createBufferSource();s.buffer=SUO.buf;s.connect(SUO.vol);s.onended=()=>{if(SUO.src==s)SUO.src=null};s.start(0,Math.min(14.5,g.t*DUR))}
@@ -543,10 +546,13 @@ try{if(localStorage.getItem('vc-suono')=='0'){SUO.on=false;$('#suono').checked=f
 const MUS={on:true,src:null,g:null,k:0,poi:0,buf:[],fa:false};
 function fermaMusica(s=.5){const q=MUS.src,g=MUS.g;MUS.src=null;if(!q)return;const t=SUO.ctx.currentTime;try{g.gain.setTargetAtTime(0,t,s/4);q.stop(t+s)}catch(e){}}
 // tace mentre passa Babbo Natale con la sua musica, poi riprende dal brano seguente
-function musica(n){if(!MUS.on||!SUO.ctx||SUO.ctx.state!='running'){if(MUS.src&&!MUS.on)fermaMusica();return}
+function musica(n){const k=MUS.k;
+ // il brano si compone già prima del primo tocco, così poi parte senza attesa
+ if(MUS.on&&!MUS.buf[k]&&!MUS.fa){MUS.fa=true;coro(BRANI[k]).then(r=>{MUS.buf=[];MUS.buf[k]=r;MUS.fa=false},()=>{MUS.on=false})}
+ if(!MUS.on||!SUO.ctx||SUO.ctx.state!='running'){if(MUS.src&&!MUS.on)fermaMusica();return}
  if((SUO.on||(VOCE.on&&VOCE.dati))&&(NAT.giro||SUO.src||VOCE.src)){if(MUS.src){fermaMusica(3);MUS.k=(MUS.k+1)%BRANI.length}MUS.poi=n+900;return}
- if(MUS.src||n<MUS.poi)return;const k=MUS.k;if(!MUS.buf[k]){if(!MUS.fa){MUS.fa=true;if(SUO.on&&!SUO.buf)MUS.fa=false;else coro(BRANI[k]).then(b=>{MUS.buf=[];MUS.buf[k]=b;MUS.fa=false},()=>{MUS.on=false})}return}
- const c=SUO.ctx,s=MUS.src=c.createBufferSource(),g=MUS.g=c.createGain();g.gain.value=0;g.gain.setTargetAtTime(.24,c.currentTime,.7);s.buffer=MUS.buf[k];s.connect(g).connect(c.destination);s.onended=()=>{if(MUS.src==s){MUS.src=null;MUS.k=(k+1)%BRANI.length;MUS.poi=performance.now()+2500}};s.start()}
+ if(MUS.src||n<MUS.poi||k!=MUS.k||!MUS.buf[k])return;const c=SUO.ctx;if(MUS.buf[k].O){const O=MUS.buf[k].O,b=c.createBuffer(2,O[0].length,HZ);O.forEach((d,i)=>b.getChannelData(i).set(d));MUS.buf[k]=b}
+ const s=MUS.src=c.createBufferSource(),g=MUS.g=c.createGain();g.gain.value=0;g.gain.setTargetAtTime(.24,c.currentTime,.7);s.buffer=MUS.buf[k];s.connect(g).connect(c.destination);s.onended=()=>{if(MUS.src==s){MUS.src=null;MUS.k=(k+1)%BRANI.length;MUS.poi=performance.now()+2500}};s.start()}
 $('#musica').onchange=e=>{MUS.on=e.target.checked;try{localStorage.setItem('vc-musica',+MUS.on)}catch(_){}if(MUS.on)sblocca();else fermaMusica(.3)};
 try{if(localStorage.getItem('vc-musica')=='0'){MUS.on=false;$('#musica').checked=false}}catch(e){}
 /* ---------- giorno e notte: un ciclo intero ogni 3 minuti ---------- */
@@ -572,4 +578,4 @@ $('#natale').onchange=e=>festa(e.target.checked,true);$('#chiama').onclick=()=>{
 {const t=W3(8300,15900),a=-34*Math.PI/180,b=42*Math.PI/180;ctl.target.copy(t);cam.position.copy(t).add(new T.Vector3(Math.sin(a)*Math.cos(b),Math.sin(b),Math.cos(a)*Math.cos(b)).multiplyScalar(32000))}
 window.__vista={SM,VOCE,MUS,BRANI,componi,canta,coro,presepe,lucine,luce,stelle,SUO,L:VL,NAT,festa,incontra,babbo,U,lev,posto,trovami,decolla,atterra,vai,VISTE,quota,cam,ctl,R,stato,tasselli,colpisci,volo,E2,punti,tocca,occupato:()=>incarico,fermo:()=>!anim&&!incarico&&sporco<=0};
 // si parte già in volo sopra la valle; il mouse si aggancia al primo clic, come vogliono i browser
-decolla();requestAnimationFrame(ciclo);$('#avvio').classList.add('via');if(WEB)caricaSfondo();
+decolla();sblocca();/* dove il browser lo permette, la musica parte da sola */requestAnimationFrame(ciclo);$('#avvio').classList.add('via');if(WEB)caricaSfondo();
