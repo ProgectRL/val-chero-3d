@@ -264,7 +264,7 @@ function colpisci(mx,my){const o=cam.position,d=new T.Vector3(mx/vw*2-1,1-my/vh*
 let mouse=null;canvas.addEventListener('pointermove',e=>{if(!VL.on)mouse=[e.clientX,e.clientY]});canvas.addEventListener('dblclick',e=>{if(VL.on)return;const q=colpisci(e.clientX,e.clientY);if(q){const d=cam.position.distanceTo(ctl.target);vai(q[0],q[1],Math.max(250,d*.4),ctl.getAzimuthalAngle()*180/Math.PI,Math.max(22,90-ctl.getPolarAngle()*180/Math.PI),1500)}});
 
 /* ---------- comandi ---------- */
-document.querySelectorAll('[data-vista]').forEach(b=>b.onclick=()=>{ferma();VISTE[b.dataset.vista]();document.body.classList.remove('aperto')});$('#volo').onclick=()=>{document.body.classList.remove('aperto');volo()};canvas.addEventListener('pointerdown',()=>document.body.classList.remove('aperto'));$('#chiudi').onclick=()=>document.body.classList.remove('aperto');
+document.querySelectorAll('[data-vista]').forEach(b=>b.onclick=()=>{atterra();ferma();VISTE[b.dataset.vista]();document.body.classList.remove('aperto')});$('#volo').onclick=()=>{atterra();document.body.classList.remove('aperto');volo()};canvas.addEventListener('pointerdown',()=>document.body.classList.remove('aperto'));$('#chiudi').onclick=()=>document.body.classList.remove('aperto');
 document.querySelectorAll('[name=modo]').forEach(r=>r.onchange=()=>{stato.modo=+r.value;U.uModo.value=+r.value;tocca()});
 for(const k of['curve','quote','luoghi','case','bacino'])$('#'+k).onchange=e=>{stato[k]=e.target.checked;U.uCurve.value=+curveSu();U.uBac.value=+stato.bacino;$('#sub').disabled=!stato.curve;tocca()};
 $('#passo').onchange=e=>{stato.passo=+e.target.value;tocca()};
@@ -283,7 +283,7 @@ if(WEB&&!matchMedia('(display-mode:standalone)').matches&&!navigator.standalone)
   c.textContent=ios?'Tocca Condividi (il quadrato con la freccia), poi «Aggiungi alla schermata Home». Se non trovi la voce, apri questa pagina in Safari.':'Apri il menu del browser (i tre puntini) e scegli «Installa app» o «Aggiungi a schermata Home».';c.hidden=false};
  addEventListener('appinstalled',()=>{b.hidden=c.hidden=true;avviso('Installata: trovi Val Chero fra le tue app.')})}
 $('#bussola').onclick=()=>{if(VL.on){VL.yaw=0;tocca();return}ferma();const d=cam.position.distanceTo(ctl.target);vai(ctl.target.x+9600,ctl.target.z+14720,d,0,90-ctl.getPolarAngle()*180/Math.PI,900)};
-$('#apri2').onclick=()=>{document.body.classList.toggle('aperto')};
+$('#apri2').onclick=$('#apri3').onclick=e=>{document.body.classList.toggle('aperto');e.currentTarget.blur()};
 function misura(){vw=innerWidth;vh=innerHeight;dpr=Math.min(devicePixelRatio,2);R.setSize(vw,vh,false);ov.width=vw*dpr;ov.height=vh*dpr;cam.aspect=vw/vh;cam.fov=vw<vh?58:42;const sp=vw>900&&!mobile&&!stato.libero()?140:0;sp?cam.setViewOffset(vw,vh,-sp,0,vw,vh):cam.clearViewOffset();cam.updateProjectionMatrix();tocca()}addEventListener('resize',misura);misura();
 const PASSI={5:5,10:5,25:4,50:5,100:5};
 /* ---------- volo libero: mouse per guardare, W A S D per muoversi ---------- */
@@ -298,10 +298,10 @@ function velocita(m,daCursore){VL.molt=Math.min(4,Math.max(.05,m));if(Math.abs(V
 $('#vr').oninput=e=>{const v=e.target.value/100;velocita(Math.exp(v*(v<0?-Math.log(.05):Math.log(4))),true)};$('#linee').onclick=e=>{lineeVolo(GIRO[VL.linee]);e.target.blur()};
 const distVista=()=>VL.on?Math.max(60,aTerra()*2.2):cam.position.distanceTo(ctl.target);
 const aggancia=()=>{try{const q=canvas.requestPointerLock();q&&q.catch&&q.catch(()=>{})}catch(e){}};
-function decolla(){if(VL.on)return;ferma();document.activeElement?.blur?.();
+function decolla(e){if(VL.on)return;ferma();document.activeElement?.blur?.();
  if(aTerra()>2500){const a=[9238,15657],b=[7026,21085];cam.position.copy(W3(...a,330));VL.yaw=Math.atan2(-(b[0]-a[0]),-(b[1]-a[1]));VL.pitch=-.16}
  else{const d=cam.getWorldDirection(new T.Vector3());VL.yaw=Math.atan2(-d.x,-d.z);VL.pitch=Math.asin(Math.max(-1,Math.min(1,d.y)))}
- VL.on=true;VL.v.set(0,0,0);VL.k.clear();VL.t=0;lineeVolo('poche');ctl.enabled=false;document.body.classList.add('libero');misura();document.body.classList.remove('aperto');if(!mobile)aggancia()}
+ VL.on=true;VL.v.set(0,0,0);VL.k.clear();VL.t=0;lineeVolo('poche');ctl.enabled=false;document.body.classList.add('libero');misura();document.body.classList.remove('aperto');if(!mobile&&e)aggancia()}
 function atterra(){if(!VL.on)return;VL.k.clear();VL.trascina=false;lev.m=[0,0];lev.g=[0,0];let q=colpisci(vw/2,vh/2);const p=cam.position,h=Math.max(150,aTerra());
  if(q&&Math.hypot(q[0]-9600-p.x,q[1]-14720-p.z)>h*8)q=null;
  if(!q){const d=Math.max(300,h*2.5);q=[p.x+9600-Math.sin(VL.yaw)*d,p.z+14720-Math.cos(VL.yaw)*d]}
@@ -571,4 +571,5 @@ $('#natale').onchange=e=>festa(e.target.checked,true);$('#chiama').onclick=()=>{
 {let v=null;try{v=localStorage.getItem('vc-natale')}catch(e){}const o=new Date(),g=(o.getMonth()+1)*100+o.getDate();festa(v!=null?v=='1':(g>=1208||g<=106)&&!matchMedia('(prefers-reduced-motion:reduce)').matches)}
 {const t=W3(8300,15900),a=-34*Math.PI/180,b=42*Math.PI/180;ctl.target.copy(t);cam.position.copy(t).add(new T.Vector3(Math.sin(a)*Math.cos(b),Math.sin(b),Math.cos(a)*Math.cos(b)).multiplyScalar(32000))}
 window.__vista={SM,VOCE,MUS,BRANI,componi,canta,coro,presepe,lucine,luce,stelle,SUO,L:VL,NAT,festa,incontra,babbo,U,lev,posto,trovami,decolla,atterra,vai,VISTE,quota,cam,ctl,R,stato,tasselli,colpisci,volo,E2,punti,tocca,occupato:()=>incarico,fermo:()=>!anim&&!incarico&&sporco<=0};
-requestAnimationFrame(ciclo);$('#avvio').classList.add('via');if(WEB)caricaSfondo();
+// si parte già in volo sopra la valle; il mouse si aggancia al primo clic, come vogliono i browser
+decolla();requestAnimationFrame(ciclo);$('#avvio').classList.add('via');if(WEB)caricaSfondo();
