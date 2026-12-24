@@ -156,7 +156,7 @@ function disegna(){cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,vw,vh);cons
   const w=cx.measureText(e.n).width,x=s[0],y=s[1]-alto,m=ve?10:4;if(occ.some(o=>x-w/2-m<o[2]&&x+w/2+m>o[0]&&y-10<o[3]&&s[1]>o[1]))continue;if(!ve&&coperto(e.x,e.h,e.z,12))continue;libero(x-w/2-m,y-11,x+w/2+m,y+11);
   cx.strokeStyle=ve||e.t=='scavo'?'#f6cc5b':'rgba(255,250,235,.85)';cx.lineWidth=ve?2:1.1;cx.beginPath();cx.moveTo(x,s[1]);cx.lineTo(x,y+9);cx.stroke();cx.fillStyle=cx.strokeStyle;cx.beginPath();if(e.t=='monte'){cx.moveTo(x,s[1]-5);cx.lineTo(x+4,s[1]+2);cx.lineTo(x-4,s[1]+2)}else cx.arc(x,s[1],ve?4.5:2.4,0,7);cx.fill();
   if(ve){cx.fillStyle='#7c1f1a';cx.beginPath();cx.roundRect(x-w/2-m,y-14,w+2*m,28,4);cx.fill();cx.strokeStyle='#f6cc5b';cx.lineWidth=1.3;cx.stroke();cx.fillStyle='#fff3d2'}else{cx.strokeStyle='rgba(24,26,20,.82)';cx.lineWidth=3.4;cx.strokeText(e.n,x-w/2,y);cx.fillStyle=e.t=='scavo'?'#ffe08a':'#fffaf0'}cx.fillText(e.n,x-w/2,y+(ve?1:0))}
- if(stato.curve&&stato.quote){const I=U.uPasso.value*U.uOgni.value;cx.font='600 11.5px Georgia,serif';let n=0,prove=0;const scuro=stato.modo==0;
+ if(curveSu()&&stato.quote){const I=U.uPasso.value*U.uOgni.value;cx.font='600 11.5px Georgia,serif';let n=0,prove=0;const scuro=stato.modo==0;
   for(const q of punti(I)){if(n>70||prove>260)break;const s=pr(q.x,q.h,q.z);if(!s||s[0]<10||s[0]>vw-10||s[1]<10||s[1]>vh-10)continue;const d=Math.hypot(q.x-9600-p.x,q.h*stato.ex-p.y,q.z-14720-p.z);const mpx=d/vh*.77;if(I/mpx<9||mpx>9)continue;
    const a=pr(q.x-q.tx*18*mpx,q.h,q.z-q.tz*18*mpx),b=pr(q.x+q.tx*18*mpx,q.h,q.z+q.tz*18*mpx);if(!a||!b)continue;let ux=b[0]-a[0],uy=b[1]-a[1];if(Math.hypot(ux,uy)<15)continue;const x=s[0],y=s[1];if(occ.some(o=>x-44<o[2]&&x+44>o[0]&&y-26<o[3]&&y+26>o[1]))continue;prove++;if(coperto(q.x,q.h,q.z,3))continue;occ.push([x-20,y-12,x+20,y+12]);n++;
    if(ux<0){ux=-ux;uy=-uy}cx.save();cx.translate(x,y);cx.rotate(Math.atan2(uy,ux));const t=String(q.h),w=cx.measureText(t).width;cx.lineWidth=4;cx.strokeStyle=scuro?'rgba(38,34,20,.85)':'rgba(250,244,230,.92)';cx.strokeText(t,-w/2,0);cx.fillStyle=scuro?'#ffe9ae':'#5a2f12';cx.fillText(t,-w/2,0);cx.restore()}}
@@ -183,7 +183,7 @@ let mouse=null;canvas.addEventListener('pointermove',e=>{if(!VL.on)mouse=[e.clie
 /* ---------- comandi ---------- */
 document.querySelectorAll('[data-vista]').forEach(b=>b.onclick=()=>{ferma();VISTE[b.dataset.vista]();document.body.classList.remove('aperto')});$('#volo').onclick=()=>{document.body.classList.remove('aperto');volo()};canvas.addEventListener('pointerdown',()=>document.body.classList.remove('aperto'));$('#chiudi').onclick=()=>document.body.classList.remove('aperto');
 document.querySelectorAll('[name=modo]').forEach(r=>r.onchange=()=>{stato.modo=+r.value;U.uModo.value=+r.value;tocca()});
-for(const k of['curve','quote','luoghi','case','bacino'])$('#'+k).onchange=e=>{stato[k]=e.target.checked;U.uCurve.value=+stato.curve;U.uBac.value=+stato.bacino;$('#sub').disabled=!stato.curve;tocca()};
+for(const k of['curve','quote','luoghi','case','bacino'])$('#'+k).onchange=e=>{stato[k]=e.target.checked;U.uCurve.value=+curveSu();U.uBac.value=+stato.bacino;$('#sub').disabled=!stato.curve;tocca()};
 $('#passo').onchange=e=>{stato.passo=+e.target.value;tocca()};
 document.querySelectorAll('[name=ex]').forEach(r=>r.onchange=()=>{const o=stato.ex;stato.ex=U.uEx.value=+r.value;ferma();const g=quota(ctl.target.x+9600,ctl.target.z+14720),dy=g*(stato.ex-o);ctl.target.y+=dy;cam.position.y+=dy;tocca()});
 /* ---------- dove sono: la posizione resta sul telefono ---------- */
@@ -204,26 +204,32 @@ $('#apri2').onclick=()=>{document.body.classList.toggle('aperto')};
 function misura(){vw=innerWidth;vh=innerHeight;dpr=Math.min(devicePixelRatio,2);R.setSize(vw,vh,false);ov.width=vw*dpr;ov.height=vh*dpr;cam.aspect=vw/vh;cam.fov=vw<vh?58:42;const sp=vw>900&&!mobile&&!stato.libero()?140:0;sp?cam.setViewOffset(vw,vh,-sp,0,vw,vh):cam.clearViewOffset();cam.updateProjectionMatrix();tocca()}addEventListener('resize',misura);misura();
 const PASSI={5:5,10:5,25:4,50:5,100:5};
 /* ---------- volo libero: mouse per guardare, W A S D per muoversi ---------- */
-const VL={on:false,preso:false,yaw:0,pitch:0,v:new T.Vector3(),molt:1,t:0,k:new Set(),trascina:false};
+const VL={on:false,preso:false,yaw:0,pitch:0,v:new T.Vector3(),molt:1,linee:'poche',t:0,k:new Set(),trascina:false};
 const TASTI={KeyW:'av',ArrowUp:'av',KeyS:'in',ArrowDown:'in',KeyA:'sx',ArrowLeft:'sx',KeyD:'dx',ArrowRight:'dx',KeyE:'su',Space:'su',KeyQ:'giu',ShiftLeft:'turbo',ShiftRight:'turbo'};
 const suolo=()=>quota(cam.position.x+9600,cam.position.z+14720)*stato.ex,aTerra=()=>cam.position.y-suolo();
+// in volo le linee di altitudine partono rade, una ogni 100 m, qualunque sia la scelta nel pannello
+const curveSu=()=>VL.on?VL.linee!='spente':stato.curve,GIRO={poche:'spente',spente:'fitte',fitte:'poche'};
+function lineeVolo(v){VL.linee=v;U.uCurve.value=+curveSu();$('#linee').textContent='Linee: '+(v=='poche'?'ogni 100 m':v);tocca()}
+// velocità: cursore, rotella e tasti agiscono sullo stesso moltiplicatore, da ×0,15 a ×6
+function velocita(m,daCursore){VL.molt=Math.min(6,Math.max(.15,m));if(Math.abs(VL.molt-1)<.04)VL.molt=1;const l=Math.log(VL.molt);if(!daCursore)$('#vr').value=Math.round(100*l/(l<0?-Math.log(.15):Math.log(6)));$('#vx').textContent='×'+VL.molt.toLocaleString('it',{maximumFractionDigits:VL.molt<1?2:1})}
+$('#vr').oninput=e=>{const v=e.target.value/100;velocita(Math.exp(v*(v<0?-Math.log(.15):Math.log(6))),true)};$('#linee').onclick=e=>{lineeVolo(GIRO[VL.linee]);e.target.blur()};
 const distVista=()=>VL.on?Math.max(60,aTerra()*2.2):cam.position.distanceTo(ctl.target);
 const aggancia=()=>{try{const q=canvas.requestPointerLock();q&&q.catch&&q.catch(()=>{})}catch(e){}};
 function decolla(){if(VL.on)return;ferma();document.activeElement?.blur?.();
  if(aTerra()>2500){const a=[9238,15657],b=[7026,21085];cam.position.copy(W3(...a,330));VL.yaw=Math.atan2(-(b[0]-a[0]),-(b[1]-a[1]));VL.pitch=-.16}
  else{const d=cam.getWorldDirection(new T.Vector3());VL.yaw=Math.atan2(-d.x,-d.z);VL.pitch=Math.asin(Math.max(-1,Math.min(1,d.y)))}
- VL.on=true;VL.v.set(0,0,0);VL.k.clear();VL.t=0;VL.molt=1;ctl.enabled=false;document.body.classList.add('libero');misura();document.body.classList.remove('aperto');if(!mobile)aggancia()}
+ VL.on=true;VL.v.set(0,0,0);VL.k.clear();VL.t=0;lineeVolo('poche');ctl.enabled=false;document.body.classList.add('libero');misura();document.body.classList.remove('aperto');if(!mobile)aggancia()}
 function atterra(){if(!VL.on)return;VL.k.clear();VL.trascina=false;lev.m=[0,0];lev.g=[0,0];let q=colpisci(vw/2,vh/2);const p=cam.position,h=Math.max(150,aTerra());
  if(q&&Math.hypot(q[0]-9600-p.x,q[1]-14720-p.z)>h*8)q=null;
  if(!q){const d=Math.max(300,h*2.5);q=[p.x+9600-Math.sin(VL.yaw)*d,p.z+14720-Math.cos(VL.yaw)*d]}
- q=[Math.min(LX,Math.max(0,q[0])),Math.min(LZ,Math.max(0,q[1]))];ctl.target.copy(W3(...q));VL.on=false;ctl.enabled=true;document.body.classList.remove('libero');
+ q=[Math.min(LX,Math.max(0,q[0])),Math.min(LZ,Math.max(0,q[1]))];ctl.target.copy(W3(...q));VL.on=false;U.uCurve.value=+curveSu();ctl.enabled=true;document.body.classList.remove('libero');
  if(document.pointerLockElement)document.exitPointerLock();VL.preso=false;misura()}
 document.addEventListener('pointerlockchange',()=>{const ora=document.pointerLockElement===canvas;if(!ora&&VL.preso){VL.preso=false;atterra()}else VL.preso=ora;document.body.classList.toggle('preso',VL.preso)});
-addEventListener('keydown',e=>{if(!VL.on||e.ctrlKey||e.metaKey||e.altKey)return;if(e.code=='Escape'){atterra();return}const c=TASTI[e.code];if(c){VL.k.add(c);e.preventDefault()}});
+addEventListener('keydown',e=>{if(!VL.on||e.ctrlKey||e.metaKey||e.altKey)return;if(e.code=='Escape'){atterra();return}if(e.code=='KeyL'){if(!e.repeat)lineeVolo(GIRO[VL.linee]);return}if(e.key=='+'||e.key=='-'){velocita(VL.molt*(e.key=='+'?1.2:1/1.2));e.preventDefault();return}const c=TASTI[e.code];if(c){VL.k.add(c);e.preventDefault()}});
 addEventListener('keyup',e=>{const c=TASTI[e.code];if(c){VL.k.delete(c);if(VL.on)e.preventDefault()}});addEventListener('blur',()=>VL.k.clear());
 canvas.addEventListener('pointerdown',()=>{if(VL.on){VL.trascina=true;if(!VL.preso&&!mobile)aggancia()}});addEventListener('pointerup',()=>{VL.trascina=false});
 addEventListener('mousemove',e=>{if(!VL.on||!(VL.preso||VL.trascina)||Math.abs(e.movementX)>400||Math.abs(e.movementY)>400)return;VL.yaw-=e.movementX*.0021;VL.pitch=Math.max(-1.5,Math.min(1.5,VL.pitch-e.movementY*.0021));tocca()});
-canvas.addEventListener('wheel',e=>{if(VL.on){e.preventDefault();VL.molt=Math.min(6,Math.max(.15,VL.molt*(e.deltaY<0?1.2:1/1.2)))}},{passive:false});
+canvas.addEventListener('wheel',e=>{if(VL.on){e.preventDefault();velocita(VL.molt*(e.deltaY<0?1.2:1/1.2))}},{passive:false});
 // levette sullo schermo: a sinistra ci si muove, a destra si guarda
 const lev={m:[0,0],g:[0,0]};for(const[id,k]of[['#lm','m'],['#lg','g']]){const e=$(id),p=e.firstElementChild;let pid=null;const su=ev=>{const b=e.getBoundingClientRect(),r=b.width/2;let x=(ev.clientX-b.left-r)/(r*.75),y=(ev.clientY-b.top-r)/(r*.75);const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}lev[k]=[x,y];p.style.transform=`translate(${x*r*.55}px,${y*r*.55}px)`};
  e.addEventListener('pointerdown',ev=>{pid=ev.pointerId;try{e.setPointerCapture(pid)}catch(_){}su(ev);ev.preventDefault()});e.addEventListener('pointermove',ev=>{if(ev.pointerId===pid)su(ev)});const via=ev=>{if(ev.pointerId!==pid)return;pid=null;lev[k]=[0,0];p.style.transform=''};e.addEventListener('pointerup',via);e.addEventListener('pointercancel',via)}
@@ -239,7 +245,7 @@ function pilota(n){const dt=Math.min(.1,VL.t?(n-VL.t)/1000:0);VL.t=n;const p=cam
  const roll=Math.max(-.12,Math.min(.12,-VL.v.dot(lt)/Math.max(base,1)*.07));cam.rotation.set(VL.pitch,VL.yaw,roll,'YXZ');mouse=[vw/2,vh/2];
  $('#vq').textContent=Math.round(p.y/stato.ex)+' m s.l.m.';$('#va').textContent=Math.round((p.y-suolo())/stato.ex)+' m dal suolo';$('#vv').textContent=Math.round(VL.v.length()*3.6)+' km/h'}
 stato.libero=()=>VL.on;$('#libero').onclick=decolla;$('#esci').onclick=atterra;$('#vola2').onclick=decolla;
-function passo(){const d=distVista(),fx=VL.on?cam.position:ctl.target,piano=quota(fx.x+9600,fx.z+14720)<170,I=stato.passo||(d<1100?5:d<4500?(piano?5:10):d<13000?(piano?10:25):50);if(U.uPasso.value!=I){U.uPasso.value=I;U.uOgni.value=PASSI[I]}$('#eq').textContent=`Una curva ogni ${I} m, più marcata ogni ${I*PASSI[I]} m`}
+function passo(){const d=distVista(),fx=VL.on?cam.position:ctl.target,piano=quota(fx.x+9600,fx.z+14720)<170,rade=VL.on&&VL.linee=='poche',I=rade?100:stato.passo||(d<1100?5:d<4500?(piano?5:10):d<13000?(piano?10:25):50);const og=rade?1:PASSI[I];if(U.uPasso.value!=I||U.uOgni.value!=og){U.uPasso.value=I;U.uOgni.value=og;tocca()}$('#eq').textContent=`Una curva ogni ${I} m, più marcata ogni ${I*PASSI[I]} m`}
 let giro=0,um='',pn=0,lento=0,ridotto=false,fermoDa=0;const pieno=()=>Math.min(devicePixelRatio,mobile?1.6:2);
 function ciclo(n){requestAnimationFrame(ciclo);if(VL.on)pilota(n);else{if(anim){if(!anim(n))anim=null;tocca()}ctl.update();}
  const tx=Math.min(LX,Math.max(0,ctl.target.x+9600)),tz=Math.min(LZ,Math.max(0,ctl.target.z+14720));if(!anim&&!VL.on){const g=quota(tx,tz)*stato.ex,dy=(g-ctl.target.y)*.2;ctl.target.x=tx-9600;ctl.target.z=tz-14720;if(Math.abs(dy)>.05){ctl.target.y+=dy;cam.position.y+=dy;tocca()}}
