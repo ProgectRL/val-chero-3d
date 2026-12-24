@@ -457,7 +457,7 @@ function natale(n){if(!NAT.on)return;tempo(n);lucine.passo(n);presepe.passo(n);m
   G.position.copy(x).addScaledVector(g.c,-g.len*.5);G.rotation.set(0,Math.atan2(-g.c.z,g.c.x),Math.cos(g.t*9)*.07,'YXZ');G.visible=true;
   for(const q of babbo.renne){const a=n*.011+q.f;q.o.position.y=Math.sin(a)*.14;q.a.rotation.z=Math.sin(a)*.65;q.b.rotation.z=-Math.sin(a+.5)*.65}
   if(NAT.scia.length<70)NAT.scia.push([G.position.x+(Math.random()-.5)*s*2,G.position.y+Math.random()*s,G.position.z+(Math.random()-.5)*s*2,0,Math.random()]);
-  suona(g);if(g.t>=1){NAT.giro=null;zitto();G.visible=false;NAT.prossimo=n+40000+Math.random()*30000}tocca()}
+  suona(g);parla(g);if(g.t>=1){NAT.giro=null;zitto();G.visible=false;NAT.prossimo=n+40000+Math.random()*30000}tocca()}
  const mosso=!vPrec.equals(cam.position)||VL.on||g;if(!mosso&&n-NAT.n<30)return;const d2=Math.min(.1,(n-NAT.n)/1000);NAT.n=n;
  const w=vw,h=vh;if(nc.width!=Math.round(w)||nc.height!=Math.round(h)){nc.width=w;nc.height=h}nx.clearRect(0,0,w,h);
  const L=VL.on?Math.min(400,Math.max(40,aTerra()*.8)):Math.max(40,distVista()*.25),dx=(cam.position.x-vPrec.x)/L,dy=(cam.position.y-vPrec.y)/L,dz=(cam.position.z-vPrec.z)/L;vPrec.copy(cam.position);
@@ -468,47 +468,86 @@ function natale(n){if(!NAT.on)return;tempo(n);lucine.passo(n);presepe.passo(n);m
  // scia dorata e saluto
  NAT.scia=NAT.scia.filter(q=>(q[3]+=d2)<1.8);nx.fillStyle='#ffe08a';for(const q of NAT.scia){nv.set(q[0],q[1],q[2]).project(cam);if(nv.z>1||nv.z<-1)continue;nx.globalAlpha=(1-q[3]/1.8)*.95;const r=1.2+q[4]*2.2,X=(nv.x+1)*w/2,Y=(1-nv.y)*h/2;nx.beginPath();nx.moveTo(X,Y-r*2);nx.lineTo(X+r*.6,Y);nx.lineTo(X,Y+r*2);nx.lineTo(X-r*.6,Y);nx.closePath();nx.fill()}
  nx.globalAlpha=1;if(g&&g.t>.36&&g.t<.68){nv.copy(babbo.G.position);nv.y+=g.s*(VL.on&&w<700?-2.6:4.6);nv.project(cam);if(nv.z<1){nx.font='italic 600 20px Palatino Linotype,Palatino,Georgia,serif';nx.textAlign='center';nx.lineJoin='round';nx.lineWidth=4;nx.strokeStyle='rgba(90,15,12,.9)';const mz=nx.measureText('Oh oh oh! Buon Natale!').width/2+10,X=Math.max(mz,Math.min(w-mz,(nv.x+1)*w/2)),Y=Math.max(30,(1-nv.y)*h/2);nx.strokeText('Oh oh oh! Buon Natale!',X,Y);nx.fillStyle='#fff';nx.fillText('Oh oh oh! Buon Natale!',X,Y)}}}
+/* ---------- coro e arpa: quattro sezioni di voci sintetiche (sorgente ricca, formanti della vocale, vibrato), riverbero e arpa; nessuna registrazione ---------- */
+// melodie tradizionali di pubblico dominio: semitoni dal do e durata in tempi; accordi con la loro durata
+const BRANI=[
+ {b:.7,d:60,p:3,m:'7 1.5 9 .5 7 1 4 3 7 1.5 9 .5 7 1 4 3 14 2 14 1 11 3 12 2 12 1 7 3 9 2 9 1 12 1.5 11 .5 9 1 7 1.5 9 .5 7 1 4 3 9 2 9 1 12 1.5 11 .5 9 1 7 1.5 9 .5 7 1 4 3 14 2 14 1 17 1.5 14 .5 11 1 12 3 16 3 12 1.5 7 .5 4 1 7 1.5 5 .5 2 1 0 6',a:'C12 G6 C6 F6 C6 F6 C6 G6 C9 G3 C6'},
+ {b:.56,d:67,p:4,m:'0 1 0 2 -5 1 0 1 2 2 -5 2 4 1 2 1 4 1 5 1 4 2 2 1 0 1 0 2 -1 1 -3 1 -1 1 0 1 2 1 4 1 -1 2 -3 1.5 -5 .5 -5 4 7 2 5 1 4 1 5 2 4 2 2 1 4 1 0 1 2 1 -1 1.5 -3 .5 -5 1 0 1 0 1 -1 1 0 1 2 1 0 2 -5 1 4 1 4 1 2 1 4 1 5 1 4 2 2 1 4 1 5 1 4 1 2 1 0 1 -1 2 0 1 5 1 4 2 2 1.5 0 .5 0 4',a:'C5 G4 C1 G1 C1 F1 C2 G1 C1 a2 G1 D1 G1 a1 G1 C1 G2 D2 G4 C2 G1 C1 G2 C2 G1 C1 a1 G1 G2 C3 G1 C1 G1 C5 G1 C1 F1 C2 G1 C1 F1 C1 G1 a1 G2 C1 F1 C2 G2 C4'},
+ {b:.42,d:65,p:4,m:'7 1.5 5 .5 4 1 2 1 0 1 2 1 4 1 0 1 2 .5 4 .5 5 .5 2 .5 4 1.5 2 .5 0 1 -1 1 0 2 7 1.5 5 .5 4 1 2 1 0 1 2 1 4 1 0 1 2 .5 4 .5 5 .5 2 .5 4 1.5 2 .5 0 1 -1 1 0 2 2 1.5 4 .5 5 1 2 1 4 1.5 5 .5 7 1 2 1 4 .5 6 .5 7 1 9 .5 11 .5 12 1 11 1 9 1 7 2 7 1.5 5 .5 4 1 2 1 0 1 2 1 4 1 0 1 9 .5 9 .5 9 .5 9 .5 7 1.5 5 .5 4 1 2 1 0 3',a:'C5 G1 C2 G2 C3 G1 C7 G1 C2 G2 C3 G1 C2 G4 C3 G1 C1 G1 D2 G1 D1 G2 C5 G1 C2 F2 C3 G1 C3'}];
+const HZ=24000;
+// tutto il suono nasce qui, in un filo separato per non rallentare la grafica: canale sinistro, destro e note della melodia
+function canta(B,HZ){const GRADI={C:[0,4,7],F:[5,9,0],G:[7,11,2],a:[9,0,4],D:[2,6,9]},hz=n=>440*2**((n-69)/12);let s=B.d*97+13;const caso=()=>(s=s*16807%2147483647)/2147483647;
+ const q=B.m.split(' ').map(Number),V=[[],[],[],[]],t0=.6;let t=0;for(let i=0;i<q.length;i+=2){V[0].push([t,B.d+q[i],q[i+1]]);t+=q[i+1]}
+ // contralti, tenori e bassi seguono gli accordi stando sotto la melodia
+ let u=0,basso=B.d-17;const metti=(v,t,n,l)=>{const z=V[v][V[v].length-1];if(z&&z[1]==n)z[2]+=l;else V[v].push([t,n,l])};
+ const A=B.a.split(' ').map(x=>{const g=GRADI[x[0]].map(y=>(y+B.d)%12),l=+x.slice(1),r={t:u,l,g},giu=(m,min)=>{for(let n=m;n>=min;n--)if(g.includes(n%12))return n;return null};let m=99;for(const z of V[0])if(z[0]<u+l&&z[0]+z[2]>u)m=Math.min(m,z[1]);
+  const c=giu(m-3,53)??giu(m,48),d=giu(c-3,46)??giu(c,43);let b=0;for(let n=40;n<56;n++)if(n%12==g[0]&&Math.abs(n-basso)<Math.abs(b-basso))b=n;basso=b;metti(1,u,c,l);metti(2,u,d,l);metti(3,u,b,l);r.b=b;u+=l;return r});
+ const N=Math.ceil((t0+t*B.b+3.2)*HZ),S=new Float32Array(N),D=new Float32Array(N),TAU=2*Math.PI;
+ // formanti fra «o» e «a» morbida: frequenza, larghezza, ampiezza
+ const F=[[[560,110,1.5],[980,130,.63],[2750,260,.15]],[[540,110,1.5],[930,130,.63],[2650,260,.14]],[[470,90,1.5],[860,110,.6],[2500,240,.14]],[[430,80,1.5],[800,110,.54],[2400,240,.12]]];
+ V.forEach((L,v)=>{const X=new Float32Array(N);
+  // tre cantori per sezione, mai perfettamente insieme: onda ricca, vibrato che arriva dopo l'attacco
+  const top=hz(Math.max(...L.map(x=>x[1]))),nh=Math.min(25,Math.floor(HZ*.46/top)),W=new Float32Array(2049);for(let h=1;h<=nh;h++)for(let i=0;i<2049;i++)W[i]+=Math.sin(TAU*h*i/2048)/h**1.25;
+  const gl=1-Math.exp(-1/(.022*HZ)),gv=1-Math.exp(-1/(.22*HZ));for(let k=0;k<3;k++){const det=2**(([-7,1,8][k]+caso()*3)/1200)*2048/HZ,lf=TAU*(4.7+caso()*.9)/HZ;let ph=caso()*2048,f=hz(L[0][1]),vi=0,lo=caso()*6,j=-1,fine=0,ft=f,vt=0,da=0,on=0;const at=L.map(x=>Math.max(0,(t0+x[0]*B.b-.02+(caso()-.5)*.03)*HZ));
+   for(let i=0;i<N;i++){while(j+1<L.length&&i>=at[j+1]){j++;ft=hz(L[j][1]);vi*=.4;da=L[j][2]*B.b>.5?i+.28*HZ:1e12}vt=i>da?(v==3?.004:.007):.001;f+=(ft-f)*gl;vi+=(vt-vi)*gv;lo+=lf;if(!(i&15))on=vi*Math.sin(lo);ph+=f*det*(1+on);if(ph>=2048)ph-=2048;const a=ph|0,r=ph-a;X[i]+=(W[a]+(W[a+1]-W[a])*r)*.3}}
+  // respiro: ogni nota nasce morbida e si appoggia alla seguente
+  const E=[];L.forEach(([t,n,l],i)=>{const a=t0+t*B.b,z=a+l*B.b,ult=i==L.length-1,fr=!v&&l>=3;E.push([Math.max(0,a-.03),(v?.8:1)*(.86+.14*Math.min(1,l/2)),.085],[z-(ult?.25:fr?.22:.09),ult?0:fr?.18:L[i+1][1]==n?.34:.66,ult?.3:.05])});
+  let e=0,j=-1,tg=0,k=0;for(let i=0;i<N;i++){while(j+1<E.length&&i>=E[j+1][0]*HZ){j++;tg=E[j][1];k=1-Math.exp(-1/(E[j][2]*HZ))}e+=(tg-e)*k;X[i]*=e}
+  const g=[1,.42,.48,.58][v],p=[-.18,.3,-.34,.2][v],gs=g*Math.cos((p+1)*Math.PI/4),gd=g*Math.sin((p+1)*Math.PI/4);
+  const filtra=(b0,b1,b2,a1,a2,a)=>{let x1=0,x2=0,y1=0,y2=0;for(let i=0;i<N;i++){const x=X[i],y=b0*x+b1*x1+b2*x2-a1*y1-a2*y2;x2=x1;x1=x;y2=y1;y1=y;S[i]+=y*a*gs;D[i]+=y*a*gd}};
+  for(const[f,l,a]of F[v]){const w=TAU*f/HZ,al=Math.sin(w)*l/f/2,a0=1+al;filtra(al/a0,0,-al/a0,-2*Math.cos(w)/a0,(1-al)/a0,a)}
+  {const w=TAU*[900,750,600,480][v]/HZ,al=Math.sin(w)*.6,c=Math.cos(w),a0=1+al;filtra((1-c)/2/a0,(1-c)/a0,(1-c)/2/a0,-2*c/a0,(1-al)/a0,.34)}});
+ // arpa: accordi spezzati
+ const passo=B.b<.5?1:.5;for(const c of A)for(let t=0,i=0;t<c.l-.01;t+=passo,i++){const T=[0,1,2].map(j=>{let n=c.b+12;while(n%12!=c.g[j])n++;return n}).sort((x,y)=>x-y),n=[...T,T[0]+12,T[2],T[1]][i%6],a=Math.round((t0+(c.t+t)*B.b+caso()*.012)*HZ),M=Math.min(N-a,HZ*2.4|0),v=.13*(i?.75:1);
+  for(let h=1;h<7;h++){const w=TAU*hz(n)*h/HZ;if(w>2.8)break;const r=2*Math.cos(w),dec=Math.exp(-(1.5+h*.75)/HZ);let e=v*Math.sin(Math.PI*h*.28)/h**1.35,y1=0,y2=-Math.sin(w);for(let i=0;i<M;i++){const x=y1*e*(i<70?i/70:1);S[a+i]+=x*.51;D[a+i]+=x*.86;e*=dec;const y=r*y1-y2;y2=y1;y1=y}}}
+ // riverbero di una piccola chiesa: otto echi intrecciati per lato e due passaggi che li sfumano
+ const O=[S,D].map((Q,c)=>{const R=new Float32Array(N);for(const n of[1116,1188,1277,1356,1422,1491,1557,1617]){const m=Math.round((n+c*23)*HZ/44100*1.25),b=new Float32Array(m);let j=0,lp=0;for(let i=0;i<N;i++){const y=b[j];R[i]+=y;lp=y*.72+lp*.28;b[j]=(S[i]+D[i])*.5+lp*.84;if(++j==m)j=0}}
+  for(const n of[556,441,341]){const m=Math.round((n+c*23)*HZ/44100),b=new Float32Array(m);let j=0;for(let i=0;i<N;i++){const y=b[j],x=R[i];R[i]=y-x*.5;b[j]=x+R[i]*.5;if(++j==m)j=0}}
+  for(let i=0;i<N;i++)R[i]=Q[i]*.7+R[i]*.075;return R});
+ // stesso volume medio per tutti i brani, con entrata e uscita in dissolvenza
+ let z=0,mx=0;for(const d of O)for(let i=0;i<N;i++){z+=d[i]*d[i];mx=Math.max(mx,Math.abs(d[i]))}const k=Math.min(.16/Math.sqrt(z/2/N),.92/mx);for(const d of O)for(let i=0;i<N;i++)d[i]*=k*Math.min(1,i/HZ/.5,(N-i)/HZ/1.5);
+ return{O,V,t0,tempi:[t,u]}}
+function coro(B){return new Promise((si,no)=>{const fatto=r=>{const b=SUO.ctx.createBuffer(2,r.O[0].length,HZ);r.O.forEach((d,i)=>b.getChannelData(i).set(d));si(b)},qui=()=>{try{fatto(canta(B,HZ))}catch(e){no(e)}};let w,u;
+ try{u=URL.createObjectURL(new Blob([canta+';onmessage=e=>{const r=canta(e.data[0],e.data[1]);postMessage(r,r.O.map(x=>x.buffer))}'],{type:'text/javascript'}));w=new Worker(u)}catch(e){qui();return}
+ const via=()=>{w.terminate();URL.revokeObjectURL(u)};w.onmessage=e=>{via();fatto(e.data)};w.onerror=()=>{via();qui()};w.postMessage([B,HZ])})}
 /* ---------- campanelle: ritornello di Jingle Bells (1857, pubblico dominio) sintetizzato qui, nessuna registrazione ---------- */
-const HZ=32000,BATT=.36;
-function componi(){const o=new Float32Array(HZ*15),M=[[76,1],[76,1],[76,2],[76,1],[76,1],[76,2],[76,1],[79,1],[72,1.5],[74,.5],[76,4],[77,1],[77,1],[77,1.5],[77,.5],[77,1],[76,1],[76,1],[76,.5],[76,.5],[79,1],[79,1],[77,1],[74,1],[72,4]];
- const nota=(t0,f,v,d,P)=>{const a=Math.round(t0*HZ);for(const[m,g,k]of P){const w=2*Math.PI*f*m/HZ,n=Math.min(o.length-a,Math.round(d*k*5*HZ)),dec=Math.exp(-1/(d*k*HZ));const r=2*Math.cos(w);let e=v*g,y1=0,y2=-Math.sin(w);for(let i=0;i<n;i++){o[a+i]+=y1*e*(i<60?i/60:1);e*=dec;const y=r*y1-y2;y2=y1;y1=y}}};
+const HC=32000,BATT=.36;
+function componi(){const o=new Float32Array(HC*15),M=[[76,1],[76,1],[76,2],[76,1],[76,1],[76,2],[76,1],[79,1],[72,1.5],[74,.5],[76,4],[77,1],[77,1],[77,1.5],[77,.5],[77,1],[76,1],[76,1],[76,.5],[76,.5],[79,1],[79,1],[77,1],[74,1],[72,4]];
+ const nota=(t0,f,v,d,P)=>{const a=Math.round(t0*HC);for(const[m,g,k]of P){const w=2*Math.PI*f*m/HC,n=Math.min(o.length-a,Math.round(d*k*5*HC)),dec=Math.exp(-1/(d*k*HC));const r=2*Math.cos(w);let e=v*g,y1=0,y2=-Math.sin(w);for(let i=0;i<n;i++){o[a+i]+=y1*e*(i<60?i/60:1);e*=dec;const y=r*y1-y2;y2=y1;y1=y}}};
  let t=1.4;for(const[n,b]of M){nota(t,440*2**((n+12-69)/12),.3,.32,[[1,1,1],[2.76,.45,.45],[5.4,.18,.2]]);t+=b*BATT}
  // sonagli della slitta: trin trin a ogni mezzo tempo, più forte sul tempo
  let s=7;const caso=()=>(s=s*16807%2147483647)/2147483647;for(let k=0,q=.32;q<14.7;k++,q+=BATT/2)for(let j=0;j<5;j++)nota(q+caso()*.018,4300+caso()*4200,(k%2?.022:.045),.045,[[1,1,1]]);
- let mx=0;for(const v of o)mx=Math.max(mx,Math.abs(v));for(let i=0;i<o.length;i++)o[i]*=.8/mx*Math.min(1,i/HZ/.3,(o.length-i)/HZ/.6);return o}
+ let mx=0;for(const v of o)mx=Math.max(mx,Math.abs(v));for(let i=0;i<o.length;i++)o[i]*=.8/mx*Math.min(1,i/HC/.3,(o.length-i)/HC/.6);return o}
 const SUO={ctx:null,buf:null,src:null,vol:null,pan:null,on:true};
 // i telefoni permettono l'audio solo dopo un tocco: al primo gesto si prepara tutto
-function sblocca(){if(!NAT.on||!(SUO.on||MUS.on))return;try{if(!SUO.ctx){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const c=SUO.ctx=new A();SUO.vol=c.createGain();SUO.vol.gain.value=0;SUO.pan=c.createStereoPanner?.();if(SUO.pan)SUO.vol.connect(SUO.pan).connect(c.destination);else SUO.vol.connect(c.destination);
-  setTimeout(()=>{const d=componi(),b=c.createBuffer(1,d.length,HZ);b.getChannelData(0).set(d);SUO.buf=b},50)}
+function sblocca(){if(!NAT.on||!(SUO.on||MUS.on||(VOCE.on&&!!VOCE.dati)))return;try{if(!SUO.ctx){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const c=SUO.ctx=new A();SUO.vol=c.createGain();SUO.vol.gain.value=0;SUO.pan=c.createStereoPanner?.();if(SUO.pan)SUO.vol.connect(SUO.pan).connect(c.destination);else SUO.vol.connect(c.destination);
+  setTimeout(()=>{const d=componi(),b=c.createBuffer(1,d.length,HC);b.getChannelData(0).set(d);SUO.buf=b},50)}
  if(SUO.ctx.state!='running'&&!document.hidden)SUO.ctx.resume().catch(()=>{})}catch(e){}}
 for(const e of['pointerup','touchend','click','keydown'])addEventListener(e,sblocca,{capture:true,passive:true});
-document.addEventListener('visibilitychange',()=>{if(!SUO.ctx)return;if(document.hidden)SUO.ctx.suspend();else if(NAT.on&&(SUO.on||MUS.on))SUO.ctx.resume().catch(()=>{})});
+document.addEventListener('visibilitychange',()=>{if(!SUO.ctx)return;if(document.hidden)SUO.ctx.suspend();else if(NAT.on&&(SUO.on||MUS.on||(VOCE.on&&!!VOCE.dati)))SUO.ctx.resume().catch(()=>{})});
 function zitto(){if(SUO.src){try{SUO.src.stop()}catch(e){}SUO.src=null}}
 function suona(g){if(!SUO.on||!SUO.buf||SUO.ctx.state!='running')return;const c=SUO.ctx;if(!SUO.src&&!g.suonato){g.suonato=true;const s=SUO.src=c.createBufferSource();s.buffer=SUO.buf;s.connect(SUO.vol);s.onended=()=>{if(SUO.src==s)SUO.src=null};s.start(0,Math.min(14.5,g.t*DUR))}
  // più forte quando la slitta è vicina al centro, e dal lato in cui si trova
- nv.copy(babbo.G.position).project(cam);const x=nv.z<1?nv.x:Math.sign(nv.x)*-1.5;SUO.vol.gain.setTargetAtTime(.9*Math.max(.22,1-Math.abs(x)*.55),c.currentTime,.12);SUO.pan?.pan.setTargetAtTime(Math.max(-.7,Math.min(.7,x*.6)),c.currentTime,.12)}
+ nv.copy(babbo.G.position).project(cam);const x=nv.z<1?nv.x:Math.sign(nv.x)*-1.5;SUO.vol.gain.setTargetAtTime((VOCE.src?.22:.9)*Math.max(.22,1-Math.abs(x)*.55),c.currentTime,.12);SUO.pan?.pan.setTargetAtTime(Math.max(-.7,Math.min(.7,x*.6)),c.currentTime,.12)}
+/* ---------- voce di Babbo Natale: registrazione in base64, vuota finché non c'è ---------- */
+const VOCE64='';
+const VOCE={dati:VOCE64,buf:null,src:null,on:true,fa:false};
+function caricaVoce(){if(!VOCE.dati||VOCE.buf||VOCE.fa||!SUO.ctx)return;VOCE.fa=true;try{const b=atob(VOCE.dati),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);SUO.ctx.decodeAudioData(a.buffer,d=>{VOCE.buf=d},()=>{VOCE.dati=''})}catch(e){VOCE.dati=''}}
+// parla quando compare la scritta; intanto le campanelle si abbassano
+function parla(g){caricaVoce();if(!VOCE.on||!VOCE.buf||g.detto||g.t<.36||g.t>.6||SUO.ctx.state!='running')return;g.detto=true;const c=SUO.ctx,s=VOCE.src=c.createBufferSource(),v=c.createGain();v.gain.value=1;s.buffer=VOCE.buf;s.connect(v).connect(c.destination);s.onended=()=>{if(VOCE.src==s)VOCE.src=null};s.start()}
+function muto(){if(VOCE.src){try{VOCE.src.stop()}catch(e){}VOCE.src=null}}
+$('#rigavoce').dataset.c=VOCE64?1:'';$('#voce').onchange=e=>{VOCE.on=e.target.checked;try{localStorage.setItem('vc-voce',+VOCE.on)}catch(_){}if(VOCE.on)sblocca();else muto()};
+try{if(localStorage.getItem('vc-voce')=='0'){VOCE.on=false;$('#voce').checked=false}}catch(e){}
 $('#suono').onchange=e=>{SUO.on=e.target.checked;try{localStorage.setItem('vc-suono',+SUO.on)}catch(_){}if(SUO.on)sblocca();else zitto()};
 try{if(localStorage.getItem('vc-suono')=='0'){SUO.on=false;$('#suono').checked=false}}catch(e){}
-/* ---------- musica di sottofondo: carillon di campanelline, melodie tradizionali di pubblico dominio, sintetizzate qui ---------- */
-// Stille Nacht (Gruber, 1818), Adeste fideles (Settecento), Deck the Halls (aria gallese): gradi in semitoni dal do, durata in tempi
-const BRANI=[
- {b:.62,d:67,m:'7 1.5 9 .5 7 1 4 3 7 1.5 9 .5 7 1 4 3 14 2 14 1 11 3 12 2 12 1 7 3 9 2 9 1 12 1.5 11 .5 9 1 7 1.5 9 .5 7 1 4 3 9 2 9 1 12 1.5 11 .5 9 1 7 1.5 9 .5 7 1 4 3 14 2 14 1 17 1.5 14 .5 11 1 12 3 16 3 12 1.5 7 .5 4 1 7 1.5 5 .5 2 1 0 6',a:'CCCCGGCCFFCCFFCCGGCCCGCC'},
- {b:.5,d:72,m:'0 1 0 2 -5 1 0 1 2 2 -5 2 4 1 2 1 4 1 5 1 4 2 2 1 0 1 0 2 -1 1 -3 1 -1 1 0 1 2 1 4 1 -1 2 -3 1.5 -5 .5 -5 4 7 2 5 1 4 1 5 2 4 2 2 1 4 1 0 1 2 1 -1 1.5 -3 .5 -5 1 0 1 0 1 -1 1 0 1 2 1 0 2 -5 1 4 1 4 1 2 1 4 1 5 1 4 2 2 1 4 1 5 1 4 1 2 1 0 1 -1 2 0 1 5 1 4 2 2 1.5 0 .5 0 4'},
- {b:.36,d:72,m:'7 1.5 5 .5 4 1 2 1 0 1 2 1 4 1 0 1 2 .5 4 .5 5 .5 2 .5 4 1.5 2 .5 0 1 -1 1 0 2 7 1.5 5 .5 4 1 2 1 0 1 2 1 4 1 0 1 2 .5 4 .5 5 .5 2 .5 4 1.5 2 .5 0 1 -1 1 0 2 2 1.5 4 .5 5 1 2 1 4 1.5 5 .5 7 1 2 1 4 .5 6 .5 7 1 9 .5 11 .5 12 1 11 1 9 1 7 2 7 1.5 5 .5 4 1 2 1 0 1 2 1 4 1 0 1 9 .5 9 .5 9 .5 9 .5 7 1.5 5 .5 4 1 2 1 0 3'}];
-const HM=22050;
-function carillon(k){const B=BRANI[k],q=B.m.split(' ').map(Number),L=[];let t=.5;for(let i=0;i<q.length;i+=2){L.push([t,B.d+q[i]]);t+=q[i+1]*B.b}const o=new Float32Array(Math.ceil((t+2.5)*HM)),fine=t;
- const nota=(t0,n,v,d,P)=>{const a=Math.round(t0*HM),f=440*2**((n-69)/12);for(const[m,g,j]of P){const w=2*Math.PI*f*m/HM;if(w>2.9)continue;const N=Math.min(o.length-a,Math.round(d*j*5*HM)),dec=Math.exp(-1/(d*j*HM)),r=2*Math.cos(w);let e=v*g,y1=0,y2=-Math.sin(w);for(let i=0;i<N;i++){o[a+i]+=y1*e*(i<50?i/50:1);e*=dec;const y=r*y1-y2;y2=y1;y1=y}}};
- for(const[a,n]of L)nota(a,n,.3,.55,[[1,1,1],[3,.16,.4],[5.4,.07,.2]]);
- if(B.a)[...B.a].forEach((c,i)=>({C:[-12,-5,-8],F:[-7,0,-3],G:[-5,2,-1]})[c].forEach((g,j)=>nota(.5+(i*3+j)*B.b,B.d+g,.075,.5,[[1,1,1]])));
- let s=11+k;const caso=()=>(s=s*16807%2147483647)/2147483647;for(let x=.5;x<fine;x+=B.b*(k?1:1.5))for(let j=0;j<3;j++)nota(x+caso()*.02,103+caso()*10,.012,.05,[[1,1,1]]);
- let mx=0;for(const v of o)mx=Math.max(mx,Math.abs(v));for(let i=0;i<o.length;i++)o[i]*=.8/mx*Math.min(1,(o.length-i)/HM/1.2);return{o,L}}
+/* ---------- musica di sottofondo ---------- */
 const MUS={on:true,src:null,g:null,k:0,poi:0,buf:[],fa:false};
 function fermaMusica(s=.5){const q=MUS.src,g=MUS.g;MUS.src=null;if(!q)return;const t=SUO.ctx.currentTime;try{g.gain.setTargetAtTime(0,t,s/4);q.stop(t+s)}catch(e){}}
-// tace mentre passa Babbo Natale con le sue campanelle, poi riprende dal brano seguente
+// tace mentre passa Babbo Natale con la sua musica, poi riprende dal brano seguente
 function musica(n){if(!MUS.on||!SUO.ctx||SUO.ctx.state!='running'){if(MUS.src&&!MUS.on)fermaMusica();return}
- if(SUO.on&&(NAT.giro||SUO.src)){if(MUS.src){fermaMusica();MUS.k=(MUS.k+1)%BRANI.length}MUS.poi=n+1500;return}
- if(MUS.src||n<MUS.poi)return;const k=MUS.k;if(!MUS.buf[k]){if(!MUS.fa){MUS.fa=true;setTimeout(()=>{const d=carillon(k).o,b=SUO.ctx.createBuffer(1,d.length,HM);b.getChannelData(0).set(d);MUS.buf[k]=b;MUS.fa=false},30)}return}
- const c=SUO.ctx,s=MUS.src=c.createBufferSource(),g=MUS.g=c.createGain();g.gain.value=.17;s.buffer=MUS.buf[k];s.connect(g).connect(c.destination);s.onended=()=>{if(MUS.src==s){MUS.src=null;MUS.k=(k+1)%BRANI.length;MUS.poi=performance.now()+2500}};s.start()}
+ if((SUO.on||(VOCE.on&&VOCE.dati))&&(NAT.giro||SUO.src||VOCE.src)){if(MUS.src){fermaMusica(3);MUS.k=(MUS.k+1)%BRANI.length}MUS.poi=n+900;return}
+ if(MUS.src||n<MUS.poi)return;const k=MUS.k;if(!MUS.buf[k]){if(!MUS.fa){MUS.fa=true;if(SUO.on&&!SUO.buf)MUS.fa=false;else coro(BRANI[k]).then(b=>{MUS.buf=[];MUS.buf[k]=b;MUS.fa=false},()=>{MUS.on=false})}return}
+ const c=SUO.ctx,s=MUS.src=c.createBufferSource(),g=MUS.g=c.createGain();g.gain.value=0;g.gain.setTargetAtTime(.24,c.currentTime,.7);s.buffer=MUS.buf[k];s.connect(g).connect(c.destination);s.onended=()=>{if(MUS.src==s){MUS.src=null;MUS.k=(k+1)%BRANI.length;MUS.poi=performance.now()+2500}};s.start()}
 $('#musica').onchange=e=>{MUS.on=e.target.checked;try{localStorage.setItem('vc-musica',+MUS.on)}catch(_){}if(MUS.on)sblocca();else fermaMusica(.3)};
 try{if(localStorage.getItem('vc-musica')=='0'){MUS.on=false;$('#musica').checked=false}}catch(e){}
 /* ---------- giorno e notte: un ciclo intero ogni 3 minuti ---------- */
@@ -527,10 +566,10 @@ function cieloFisso(){U.uGiorno.value=1;U.uTram.value=0;U.uAstri.value=0;U.uSole
 function tempo(n){if(!NAT.ciclo)return;const dt=NAT.tc?Math.min(200,n-NAT.tc):0;NAT.tc=n;NAT.fase=(NAT.fase+dt/CICLO)%1;if(sporco<=0&&n-NAT.c<62)return;NAT.c=n;luce(NAT.fase);stelle.material.uniforms.uT.value=n/1000%1000;if(sporco<=0){sporco=1;soloCielo=true}}
 $('#ciclo').onchange=e=>{NAT.ciclo=e.target.checked;NAT.tc=0;try{localStorage.setItem('vc-ciclo',+NAT.ciclo)}catch(_){}if(!NAT.ciclo)cieloFisso();tocca()};
 try{if(localStorage.getItem('vc-ciclo')=='0'){NAT.ciclo=false;$('#ciclo').checked=false}}catch(e){}
-function festa(v,ricorda){NAT.on=v;NAT.t=0;NAT.prossimo=0;U.uNeve.value=+v;nc.style.display=v?'block':'none';$('#natale').checked=v;$('#alpresepe').hidden=$('#chiama').hidden=$('#rigamusica').hidden=$('#rigasuono').hidden=$('#rigaciclo').hidden=!v;NAT.tc=0;if(!v){zitto();fermaMusica();cieloFisso();NAT.giro=null;NAT.scia=[];babbo.G.visible=false;lucine.m.visible=presepe.m.visible=false}if(ricorda)try{localStorage.setItem('vc-natale',+v)}catch(e){}tocca()}
+function festa(v,ricorda){NAT.on=v;NAT.t=0;NAT.prossimo=0;U.uNeve.value=+v;nc.style.display=v?'block':'none';$('#natale').checked=v;$('#alpresepe').hidden=$('#chiama').hidden=$('#rigamusica').hidden=$('#rigasuono').hidden=$('#rigaciclo').hidden=!v;NAT.tc=0;$('#rigavoce').hidden=!v||!VOCE.dati;if(!v){zitto();muto();fermaMusica();cieloFisso();NAT.giro=null;NAT.scia=[];babbo.G.visible=false;lucine.m.visible=presepe.m.visible=false}if(ricorda)try{localStorage.setItem('vc-natale',+v)}catch(e){}tocca()}
 $('#natale').onchange=e=>festa(e.target.checked,true);$('#chiama').onclick=()=>{document.body.classList.remove('aperto');incontra()};
 // dall'8 dicembre all'Epifania parte da sola, salvo scelta diversa di chi la usa
 {let v=null;try{v=localStorage.getItem('vc-natale')}catch(e){}const o=new Date(),g=(o.getMonth()+1)*100+o.getDate();festa(v!=null?v=='1':(g>=1208||g<=106)&&!matchMedia('(prefers-reduced-motion:reduce)').matches)}
 {const t=W3(8300,15900),a=-34*Math.PI/180,b=42*Math.PI/180;ctl.target.copy(t);cam.position.copy(t).add(new T.Vector3(Math.sin(a)*Math.cos(b),Math.sin(b),Math.cos(a)*Math.cos(b)).multiplyScalar(32000))}
-window.__vista={SM,MUS,BRANI,carillon,presepe,lucine,luce,stelle,SUO,componi,L:VL,NAT,festa,incontra,babbo,U,lev,posto,trovami,decolla,atterra,vai,VISTE,quota,cam,ctl,R,stato,tasselli,colpisci,volo,E2,punti,tocca,occupato:()=>incarico,fermo:()=>!anim&&!incarico&&sporco<=0};
+window.__vista={SM,VOCE,MUS,BRANI,componi,canta,coro,presepe,lucine,luce,stelle,SUO,L:VL,NAT,festa,incontra,babbo,U,lev,posto,trovami,decolla,atterra,vai,VISTE,quota,cam,ctl,R,stato,tasselli,colpisci,volo,E2,punti,tocca,occupato:()=>incarico,fermo:()=>!anim&&!incarico&&sporco<=0};
 requestAnimationFrame(ciclo);$('#avvio').classList.add('via');if(WEB)caricaSfondo();
