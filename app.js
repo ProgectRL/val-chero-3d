@@ -18,7 +18,9 @@ const CW=1153,CH=1473,C=dec(0,CW,CH);const FT=new Map();
 V.fine.forEach(([i,j],k)=>FT.set(i+j*NX,dec(CW*CH*2+k*257*257*2,257,257)));
 const bil=(a,W,H,x,y)=>{x=Math.min(Math.max(x,0),W-1.001);y=Math.min(Math.max(y,0),H-1.001);const i=x|0,j=y|0,f=x-i,g=y-j,k=j*W+i;return(a[k]*(1-f)+a[k+1]*f)*(1-g)+(a[k+W]*(1-f)+a[k+W+1]*f)*g};
 // Veleia: la griglia a 5 m smussa il ripiano del foro e quello delle terme, qui rimessi in piano (quota del foro 458 m)
-{const f=FT.get(5+16*NX),met=(x0,x1,z0,z1,q)=>{for(let z=z0;z<=z1;z+=5)for(let x=x0;x<=x1;x+=5)f[(520+z)/5*257+(600+x)/5]=typeof q=='function'?q(z):q};if(f){met(30,80,65,110,458.2);met(45,80,115,115,458.4);met(35,70,50,60,z=>456.8+(z-50)*.11);met(5,20,150,170,464.3);met(135,160,135,170,474.3)}}
+// contorno dell'ovale (metri da x 7000, z 21000) e quota del suo prato
+const OVA=[[152.6,136.3],[148,137.6],[143.5,140.7],[139.5,144.5],[137,148.6],[136.2,150.4],[135,156],[135.3,161],[137.3,165.4],[139.2,168.2],[141.4,169.8],[146,170],[152,166.5],[157,161],[160,154.5],[161.3,148],[160.3,140.5],[155.4,137]],OVB=474.8;
+{const f=FT.get(5+16*NX),met=(x0,x1,z0,z1,q)=>{for(let z=z0;z<=z1;z+=5)for(let x=x0;x<=x1;x+=5)f[(520+z)/5*257+(600+x)/5]=typeof q=='function'?q(z):q};if(f){met(30,80,65,110,458.2);met(45,80,115,115,458.4);met(35,70,50,60,z=>456.8+(z-50)*.11);met(5,20,150,170,464.3);terraOvale(f)}}
 function quota(x,z){const i=Math.floor(x/TS),j=Math.floor(z/TS);if(i>=0&&j>=0&&i<NX&&j<NZ){const f=FT.get(i+j*NX);if(f)return bil(f,257,257,(x-i*TS)/5,(z-j*TS)/5)}return bil(C,CW,CH,x/20,z/20)}
 const dentro=(x,z)=>x>=0&&z>=0&&x<=LX&&z<=LZ;
 
@@ -125,9 +127,11 @@ let velSt=0;async function caricaVeleia(){velSt=1;try{const n=mobile?1024:2048;U
 
 /* ---------- edifici: sagome vere, altezze stimate ---------- */
 const matC=new T.ShaderMaterial({side:T.DoubleSide,uniforms:U,vertexShader:`${comune} attribute vec3 color;attribute vec3 normal2;attribute vec2 bordo;varying vec2 vB;varying vec3 vC,vN;void main(){vC=color;vN=normal2;vB=bordo;vW=vec3(position.x,position.y*uEx,position.z);gl_Position=projectionMatrix*viewMatrix*vec4(vW,1.);}`,
- fragmentShader:`${comune} varying vec2 vB;varying vec3 vC,vN;void main(){float l=max(0.,dot(normalize(vN),uSole)),tp=floor(vC.b*.5+.01);vec3 vc=vC-vec3(0.,0.,2.*tp);
- if(tp>2.5){vec2 o=normalize(vec2(-vN.z,vN.x)+1e-5),k=vec2(dot(vW.xz,o),vW.y/uEx);if(tp<3.5){k/=vec2(.6,.27);k.x+=.5*mod(floor(k.y),2.);float h=fract(sin(dot(floor(k),vec2(12.99,78.23)))*4375.5);vc*=mix(.8+.36*h,1.,smoothstep(.3,1.,length(fwidth(k))));}else if(tp>4.5){vec2 s=abs(vN.y)>.5?vec2(dot(vW.xz,vec2(.994,.109)),dot(vW.xz,vec2(-.109,.994)))/vec2(tp>5.5?.45:1.25,tp>5.5?.45:.7):k/(tp>6.5?vec2(.28,.11):vec2(.5,.2));s.x+=.37*floor(s.y);float h=fract(sin(dot(floor(s),vec2(12.99,78.23)))*4375.5);vec2 f=abs(fract(s)-.5);float g=length(fwidth(s));vc*=mix((.8+.32*h)*(1.-.35*smoothstep(.44,.49,max(f.x,f.y))),.94,smoothstep(.3,1.,g));}else{float a=k.x/.28;vc*=mix(.84+.3*abs(sin(a*3.1416)),1.,smoothstep(.2,.7,fwidth(a)));}}
- vec3 q=mix(vc,vec3(.97,.98,1.),uNeve*step(.3,vN.y)*(tp>4.5?.4:.9));vec3 r=aria(q*(.62+.55*l));
+ fragmentShader:`${comune} uniform sampler2D uVel;uniform float uHaVel;varying vec2 vB;varying vec3 vC,vN;void main(){float l=max(0.,dot(normalize(vN),uSole)),tp=floor(vC.b*.5+.01);vec3 vc=vC-vec3(0.,0.,2.*tp);
+ if(tp>2.5&&tp<8.5){vec2 o=normalize(vec2(-vN.z,vN.x)+1e-5),k=vec2(dot(vW.xz,o),vW.y/uEx);if(tp<3.5){k/=vec2(.6,.27);k.x+=.5*mod(floor(k.y),2.);float h=fract(sin(dot(floor(k),vec2(12.99,78.23)))*4375.5);vc*=mix(.8+.36*h,1.,smoothstep(.3,1.,length(fwidth(k))));}else if(tp>4.5){vec2 s=abs(vN.y)>.5?vec2(dot(vW.xz,vec2(.994,.109)),dot(vW.xz,vec2(-.109,.994)))/vec2(tp>5.5?.45:1.25,tp>5.5?.45:.7):k/(tp>6.5?vec2(.28,.11):vec2(.5,.2));s.x+=.37*floor(s.y);float h=fract(sin(dot(floor(s),vec2(12.99,78.23)))*4375.5);vec2 f=abs(fract(s)-.5);float g=length(fwidth(s));vc*=mix((.8+.32*h)*(1.-.35*smoothstep(.44,.49,max(f.x,f.y))),.94,smoothstep(.3,1.,g));}else{float a=k.x/.28;vc*=mix(.84+.3*abs(sin(a*3.1416)),1.,smoothstep(.2,.7,fwidth(a)));}}
+ if(tp>7.5&&tp<8.5){vec2 p=(vW.xz+vec2(9600.,14720.)-vec2(${VELP[0].toFixed(2)},${VELP[1].toFixed(2)}))/${VELP[2]};vec3 c=mix(vc,texture2D(uVel,p).rgb,uHaVel);float lu=dot(c,vec3(.3,.59,.11));c=pow(c,vec3(.84))*(.72+.56*l);
+  vec3 bi=vec3(.93,.955,1.)*(.56+.50*l)*(.88+.22*smoothstep(.1,.7,lu));c=mix(c,mix(c*.9,bi,mix(.42,.93,smoothstep(.16,.42,lu))),uNeve);gl_FragColor=vec4(aria(c),1.);return;}
+ vec3 q=mix(vc,vec3(.97,.98,1.),uNeve*step(.3,vN.y)*(tp>8.5?.0:tp>4.5?.4:.9));vec3 r=aria(q*(.62+.55*l));
  if(tp>1.5&&tp<2.5)r+=vec3(1.,.66,.26)*(1.-uGiorno)*.85;
  if(tp<.5&&uGiorno<.99&&abs(vN.y)<.3){vec2 w=vec2(vN.x*vW.z-vN.z*vW.x,vW.y/uEx)/vec2(2.6,2.8),f=fract(w);float h=fract(sin(dot(floor(w),vec2(12.99,78.23)))*4375.5),fin=step(.3,f.x)*step(f.x,.64)*step(.34,f.y)*step(f.y,.78)*step(.45,h);r+=vec3(1.,.66,.26)*mix(fin,.24,smoothstep(.25,.7,length(fwidth(w))))*(1.-uGiorno)*.95;}
  if(uNeve>.5&&uGiorno<.9&&vB.x<9.&&abs(vN.y)<.3){float pa=.62,u=(vN.x*vW.z-vN.z*vW.x)/pa,fu=fwidth(u),fy=fwidth(vB.x),k=floor(u);vec2 e=vec2((fract(u)-.5)*pa,vB.x-.2);float r0=max(.1,fy*.7),pt=1.-smoothstep(r0*.5,r0,length(e)),al=.45*exp(-dot(e,e)*22.),y=max(.13,fy*.75),li=(1.-smoothstep(y*.6,y*1.2,abs(vB.x-y)))*min(1.,.22/y+.18)*.8;
@@ -399,11 +403,15 @@ function olmeto(tri){
 }
 /* ---------- Veleia Romana: pianta di foro, abitazioni, terme e cisterna dalle foto aeree, aspetto dalle foto da terra; altezze di colonne e muri ricavate da ombre e proporzioni ---------- */
 const VR=[7060,21100],vrVia=[[7032,21073],[7046,21055],[7061,21058],[7060,21174],[7080,21163],[7017,21140]],vrQui=(x,z)=>vrVia.some(q=>Math.hypot(x-q[0],z-q[1])<4.5);
+// terreno dell'ovale: prato in piano al centro, tutto intorno raccordo tra il filo del muro e il pendio
+function terraOvale(f){const dentro=(x,z)=>{let d=false;OVA.forEach((a,k)=>{const b=OVA[(k+1)%OVA.length];if(a[1]>z!=b[1]>z&&x<a[0]+(b[0]-a[0])*(z-a[1])/(b[1]-a[1]))d=!d});return d};
+ for(let z=120;z<=185;z+=5)for(let x=120;x<=175;x+=5){let basso=false,d=99;for(let i=-5;i<=5;i++)for(let j=-5;j<=5;j++)if(dentro(x+i,z+j))basso=true;for(const a of OVA)d=Math.min(d,Math.hypot(x-a[0],z-a[1]));
+  const k=(520+z)/5*257+(600+x)/5;f[k]=basso?OVB:OVB+.85+(f[k]-OVB-.85)*Math.min(1,Math.max(0,(d-5)/7))}}
 function veleia(tri){
  const{c,PS,MA,CO,SC,FI,PE,q4,giu,telaio}=arnesi(tri);
  // coordinate locali: metri da 7000 est e 21000 sud. Il blu porta anche +10 lastricato, +12 rudere, +14 mattoni
  const X=q=>[7000+q[0],21000+q[1]],qt=(x,z)=>quota(7000+x,21000+z),pt=(x,y,z)=>[7000+x,y,21000+z],TE=(a,b)=>telaio(X(a),X(b));
- const RU=c(.6,.58,.52,6),RC=c(.72,.65,.52,6),LA=c(.78,.71,.58,5),LG=c(.6,.6,.57,5),PG=c(.64,.59,.5,1),PC=c(.8,.76,.68,1),MB=c(.88,.86,.8,1),LT=c(.74,.47,.36,7),CT=c(.72,.36,.26,5),PV=c(.86,.78,.69,5),LE=c(.42,.34,.27,1),AC=c(.24,.23,.23,1),PZ=c(.66,.59,.47,3),PF=458.2;
+ const RU=c(.6,.58,.52,6),RC=c(.72,.65,.52,6),LA=c(.73,.69,.59,5),MU=c(.5,.51,.42,6),RS=c(.52,.5,.45,6),FO=c(.27,.23,.17,5),ER=c(.42,.45,.3,8),GH=c(.84,.8,.74,1),IN=c(.8,.79,.76,1),LG=c(.6,.6,.57,5),PG=c(.64,.59,.5,1),PC=c(.8,.76,.68,1),MB=c(.88,.86,.8,1),LT=c(.74,.47,.36,7),CT=c(.72,.36,.26,5),PV=c(.86,.78,.69,5),LE=c(.42,.34,.27,1),AC=c(.24,.23,.23,1),PZ=c(.66,.59,.47,3),PF=458.2;
  const scatola=(x,z,l,p,y0,y1,col,a=.109)=>{const M=TE([x-l/2*Math.cos(a),z-l/2*Math.sin(a)],[x+l/2*Math.cos(a),z+l/2*Math.sin(a)]);M.blocco(0,l,y0,y1,-p/2,p/2,col)};
  // tronco di cono; col facoltativo sulla faccia superiore
  const tronco=(x,z,r0,r1,y0,y1,col,n=12,sopra=col)=>{for(let k=0;k<n;k++){const a=k/n*6.28319,b=(k+1)/n*6.28319,P=(g,r,y)=>pt(x+r*Math.cos(g),y,z+r*Math.sin(g));q4(P(a,r0,y0),P(b,r0,y0),P(b,r1,y1),P(a,r1,y1),{c:col,n:[Math.cos((a+b)/2),0,Math.sin((a+b)/2)]});if(sopra)tri(P(a,r1,y1),P(b,r1,y1),pt(x,y1,z),{c:sopra,up:1})}};
@@ -421,15 +429,28 @@ function veleia(tri){
   else{tronco(x,z,r*1.02,r*1.02,f-cap,f-cap+.1,PG,14,PG);tronco(x,z,r*.9,r*1.45,f-cap+.1,f-.14,PG,14,0);tronco(x,z,r*1.55,r*1.55,f-.14,f,PG,14)}};
  /* foro */
  // piazza lastricata, 32 per 16 metri circa, con il cordolo e il canale di gronda
- {const Q=[[53,70.3],[69.2,72.2],[66.1,103.6],[49.6,101.6]],e=PF+.14,g=.55,O=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b],k)=>[Q[k][0]+a*g-b*g*.1,Q[k][1]+b*g+a*g*.1]);
-  q4(...Q.map(q=>pt(q[0],e,q[1])),{c:LA,up:1});Q.forEach((q,k)=>{const r=Q[(k+1)%4],a=O[k],b=O[(k+1)%4];q4(pt(q[0],e,q[1]),pt(r[0],e,r[1]),pt(r[0],e-.1,r[1]),pt(q[0],e-.1,q[1]),{c:SC});q4(pt(q[0],e-.1,q[1]),pt(r[0],e-.1,r[1]),pt(b[0],e-.1,b[1]),pt(a[0],e-.1,a[1]),{c:LG,up:1});TE(b,a).blocco(0,TE(b,a).l,PF-.6,e+.1,-.3,0,RU)})}
+ {const Q=[[53,70.3],[69.2,72.2],[66.1,103.6],[49.6,101.6]],e=PF+.14,g=.42,O=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b],k)=>[Q[k][0]+a*g-b*g*.1,Q[k][1]+b*g+a*g*.1]);
+  q4(...Q.map(q=>pt(q[0],e,q[1])),{c:LA,up:1});Q.forEach((q,k)=>{const r=Q[(k+1)%4],a=O[k],b=O[(k+1)%4];q4(pt(q[0],e,q[1]),pt(r[0],e,r[1]),pt(r[0],e-.1,r[1]),pt(q[0],e-.1,q[1]),{c:SC});q4(pt(q[0],e-.1,q[1]),pt(r[0],e-.1,r[1]),pt(b[0],e-.1,b[1]),pt(a[0],e-.1,a[1]),{c:FO,up:1});
+   // blocchi irregolari oltre la canaletta: grandi e muschiosi a ovest, bassi sugli altri lati
+   const M=TE(b,a),n=Math.round(M.l/.95),j=i=>.5+.5*Math.sin(i*12.9+k*4.7);for(let i=0;i<n;i++)M.blocco(M.l*i/n+.02,M.l*(i+1)/n-.03,PF-.6,e+(k==3?.1+.16*j(i):.03+.07*j(i)),-(k==3?.42:.28)-.14*j(i+.4),0,j(i+7)>.45?MU:RU)});
+  // iscrizione di Lucilio Prisco (CIL XI, 1184), da ovest a est, testo intero secondo N. Criniti: TO FACTVS FORVM e' integrato dagli studiosi
+  const f=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t],s=[f(Q[0],Q[3],.52),f(Q[1],Q[2],.525),f(Q[1],Q[2],.541),f(Q[0],Q[3],.536)];q4(...s.map(q=>pt(q[0],e+.015,q[1])),{c:c(.84,.78,.67,9),up:1});
+   const U=[s[1][0]-s[0][0],s[1][1]-s[0][1]],n=Math.hypot(...U),H=.168,y=e+.03,BL=c(.33,.41,.55,9),P=(u,v)=>pt(s[3][0]+(U[0]*u+U[1]*v)/n,y,s[3][1]+(U[1]*u-U[0]*v)/n),
+    Z={D:[.72,[0,0,0,1,.35,1,.62,.84,.72,.5,.62,.16,.35,0,0,0]],M:[.86,[0,0,.12,1,.43,.12,.74,1,.86,0]],N:[.74,[0,0,0,1,.74,0,.74,1]],O:[.84,[.42,1,.68,.93,.84,.5,.68,.07,.42,0,.16,.07,0,.5,.16,.93,.42,1]],L:[.5,[0,1,0,0,.5,0]],V:[.74,[0,1,.37,0,.74,1]],I:[0,[0,0,0,1]],T:[.7,[.35,0,.35,1],[0,1,.7,1]],F:[.5,[0,0,0,1,.5,1],[0,.52,.4,.52]],A:[.74,[0,0,.37,1,.74,0],[.14,.36,.6,.36]],P:[.52,[0,0,0,1,.32,1,.52,.87,.52,.63,.32,.49,0,.49]],R:[.62,[0,0,0,1,.32,1,.52,.87,.52,.63,.32,.49,0,.49],[.28,.49,.62,0]],
+     C:[.76,[.76,.84,.56,.99,.3,.98,.08,.78,0,.5,.08,.22,.3,.02,.56,.01,.76,.16]],G:[.78,[.76,.84,.56,.99,.3,.98,.08,.78,0,.5,.08,.22,.3,.02,.56,.01,.78,.12,.78,.44,.56,.44]],S:[.5,[.48,.86,.3,1,.1,.94,.03,.76,.14,.6,.38,.43,.5,.25,.42,.06,.22,0,0,.13]]},
+    tratto=(x,a,b,p,q,w)=>{const l=Math.hypot(p-a,q-b),i=(p-a)/l*w/2,j=(q-b)/l*w/2,K=(u,v)=>P(x+u*H,.165+v*H);q4(K(a-i-j,b-j+i),K(a-i+j,b-j-i),K(p+i+j,q+j-i),K(p+i-j,q+j+i),{c:BL,up:1})};
+   const testo='L.LVCILIVS.L.F.GAL.PRISCVS.IIVIR.II.GRATVITO.FACTVS.FORVM.LAMINIS.D.P.S.STRAVIT',largo=[...testo].reduce((a,l)=>a+(l=='.'?.06:Z[l][0]*H),0),sp=(n-1.3-largo)/testo.length;let x=.65;for(const l of testo){if(l=='.'){tri(P(x-.035,.29),P(x+.035,.29),P(x,.225),{c:BL,up:1});x+=.06+sp;continue}
+    const[w,...G]=Z[l];for(const g of G)for(let k=0;k+3<g.length;k+=2){const[a,b,p,q]=g.slice(k,k+4);tratto(x,a,b,p,q,.13);if(Math.abs(q-b)>.8)for(const[u,v]of[[a,b],[p,q]])if(!(l=='V'&&!v)&&!(l=='A'&&v))tratto(x,u-.1,v,u+.1,v,.05)}
+    x+=w*H+sp}}
  // colonnati ovest, est e propileo a nord
- for(const[x,z]of[[50.2,69.2],[48.9,80.9],[47.9,86.5],[47.2,92.3],[45.9,97.7]])colonna(x,z,'G');colonna(49.2,74.5,'T',1.9);
+ for(const[x,z]of[[50.2,69.2],[47.9,86.5],[47.2,92.3],[45.9,97.7]])colonna(x,z,'G');colonna(48.9,80.9,'M');colonna(49.2,74.5,'T',1.9);
  colonna(71.8,71.2,'B');colonna(71.2,77,'M');for(const[x,z,h]of[[70.8,83,2.1],[70.4,88.8,2.2],[69.9,94.6,2.1]])colonna(x,z,'T',h);colonna(69.4,100.6,'G');
  for(const[x,z]of[[57.3,69.3],[62.5,69.8],[65,70.1]])colonna(x,z,'P',5.2,.31);for(const[x,z]of[[54.9,69],[59.9,69.5],[67.6,70.4]])colonna(x,z,'T',1.7);
  // basi dei monumenti: zoccolo, dado, cornice
  const base=(x,z,l,p,h,col,cor=PC)=>{const y=Math.max(qt(x,z),x>50&&x<69&&z>71?PF+.14:0);scatola(x,z,l+.4,p+.4,y-.4,y+.2,cor);scatola(x,z,l,p,y+.2,y+h-.18,col);scatola(x,z,l+.24,p+.24,y+h-.18,y+h,cor)};
- base(57.7,98.4,1.5,2,1.75,RC,LT);base(60.9,73.5,1.5,2,1.75,RC);base(56.1,74.3,.8,1,1.35,LT);base(65.3,78.4,1.3,1.6,1.3,RC);base(66.3,74.7,1,1,1.5,PC);base(58,92.8,.5,.6,.85,PC);
+ // il basamento grande a sud: zoccolo grigio, dado di pietra e mattoni con una lastra chiara verso la piazza, piano scuro
+ {const x=57.7,z=98.4,y=PF+.14,a=.109;scatola(x,z,2.4,2.4,y-.4,y+.16,PG);scatola(x,z,2.2,2.2,y+.16,y+.32,PC);scatola(x,z,1.95,1.95,y+.32,y+.85,RC);scatola(x,z,1.95,1.95,y+.85,y+1.2,LT);scatola(x,z,1.95,1.95,y+1.2,y+1.6,RC);scatola(x+1*Math.sin(a),z-1*Math.cos(a),1.05,.1,y+.36,y+1.45,MB);scatola(x,z,2.15,2.15,y+1.6,y+1.76,c(.4,.39,.37,1))}
+ base(60.9,73.5,1.5,2,1.75,RC);base(56.1,74.3,.8,1,1.35,LT);base(65.3,78.4,1.3,1.6,1.3,RC);base(66.3,74.7,1,1,1.5,PC);scatola(58,92.8,1,1.05,PF,PF+.3,PG);base(58,92.8,.5,.6,1.15,PC);
  for(const[x,z]of[[46,91.9],[46.3,94.7],[72.2,80],[70.3,91.7]])base(x,z,.62,.62,1.05,MB);
  // lastre sparse e tavoli con le panche ai due lati
  for(const[x,z,l,p]of[[62,93.4,.9,.8],[63.3,93.6,.7,.8],[59.4,85.8,1,1],[60,81.8,.8,.5]])scatola(x,z,l,p,PF,PF+.36,PG);
@@ -439,8 +460,10 @@ function veleia(tri){
  muri([[33.9,85.5,32.1,102.2],[31.9,85.5,30.3,102.6],[33.4,90.3,40.4,90.9],[32.9,95.9,39.9,96.6],[40.4,90.9,39.6,102.8],[45.6,99.8,45.4,103.4],[18.5,87.2,26.2,87.7],[27.6,56.3,27.3,60],[34,55.5,33.6,61]],.4);
  muri([[72.3,63.8,75.6,64.3],[79.5,65.6,85,66.4],[79.3,71.6,82.8,72.2],[77.5,77.2,82.6,78],[77.6,83.4,82.6,84.1],[77.6,83.4,76.8,89.6],[75.8,95.4,75.3,101],[75.3,101,82.5,101.9],[73.4,95.2,75.8,95.4],[75.3,54.6,86,55.7],[75.4,54.6,75.1,59]],.4);
  muri([[88,52,85.2,84]],.5,.7);for(const[a,b]of[[[82.6,83.6],[82.1,89.6]],[[82,95],[80.6,112]]]){const M=TE(a,b);M.blocco(0,M.l,PF-1,PF+2,-.35,.35,RU)}
- muri([[31.2,101.9,39.2,102.9],[39.2,102.9,45.2,103.9],[45.2,103.9,75.2,106.7],[31.6,102.2,31.1,107.5],[79,108.5,77.4,119]],.4,.85);
- for(let x=31;x<77;x+=2.3){const f=u=>114.3+.113*(u-25),x2=Math.min(77,x+2.3),M=TE([x2,f(x2)],[x,f(x)]),y=qt(x+1.1,f(x+1.1)+2.6)+.25+.12*Math.sin(x*3.7);M.blocco(0,M.l,PF-1,y,-.35,.35,RU)}
+ muri([[31.2,101.9,39.2,102.9],[39.2,102.9,45.2,103.9],[45.2,103.9,75.2,106.7,.75],[31.6,102.2,31.1,107.5],[79,108.5,77.4,119]],.45,.85,RS);
+ // muro di fondo: intonacato con la copertina di cotto, di pietra scura verso est
+ for(let x=31;x<76.9;x+=4.6){const f=u=>114.3+.113*(u-25),m=x+2.3,z=f(m),st=x>63,b=qt(m,z-1.4),y=Math.max(b+1.3,Math.min(qt(m,z+1.6)+.1,b+2.2));scatola(m,z,4.66,.5,Math.min(b,PF)-1,y,st?RS:IN);if(!st)scatola(m,z,4.66,.66,y,y+.09,CT)}
+ for(const[x,l,h]of[[36,1.1,.35],[43.5,.8,.5],[49,1.4,.3],[56.2,.9,.45],[61.5,1.2,.35]])scatola(x,113.3+.113*(x-25),l,.6,PF-.8,qt(x,113.3+.113*(x-25))+h,PG);
  for(const[x,z]of[[39.3,108.7],[38.9,112.2],[74.3,112.9],[73.9,116.4]])colonna(x,z,'E',6.4,.36);
  // tettoie aperte a due falde: a-b il colmo, w1 e w2 le falde
  const tettoia=(a,b,w1,w2,h,s,c1,c2,passo=4.4,da2=0)=>{const M=TE(a,b),g=giu(X(a),X(b))-.5,y=Math.max(qt(...a),qt(...b)),H=y+h,C=H+s;
@@ -468,19 +491,34 @@ function veleia(tri){
  for(const[x,z,l,p]of[[24.5,126.5,.9,1.2],[26.1,128.3,.6,1.3],[24.4,131.4,.5,.5],[24.2,132.6,.5,.5]]){const y=qt(x,z);scatola(x,z,l,p,y-.4,y+.6,PC)}
  {const V=[[24.3,135.5],[23.6,144],[22.9,153],[22.2,161],[21.7,169],[21.2,176]];for(let k=1;k<V.length;k++)for(let j=0;j<3;j++){const L=f=>[V[k-1][0]+(V[k][0]-V[k-1][0])*f,V[k-1][1]+(V[k][1]-V[k-1][1])*f],a=L(j/3),b=L((j+1)/3),h=q=>Math.max(qt(q[0]-1,q[1]),qt(q[0]+1,q[1]))+.07;q4(pt(a[0]-1,h(a),a[1]),pt(a[0]+1,h(a),a[1]),pt(b[0]+1,h(b),b[1]),pt(b[0]-1,h(b),b[1]),{c:LG,up:1})}}
  /* terme: due sale riscaldate con i pilastrini del pavimento sospeso, abside a nord, nicchia a sud, vasca */
- {const y=464.42,F=L=>{for(let k=1;k<L.length-1;k++)tri(pt(L[0][0],y,L[0][1]),pt(L[k][0],y,L[k][1]),pt(L[k+1][0],y,L[k+1][1]),{c:PV,up:1})},W=(a,b,h,s=.5)=>{const M=TE(a,b);M.blocco(-s/2,M.l+s/2,y-1,y+h,-s/2,s/2,RC)};
+ {const y=464.42,F=L=>{for(let k=1;k<L.length-1;k++)tri(pt(L[0][0],y,L[0][1]),pt(L[k][0],y,L[k][1]),pt(L[k+1][0],y,L[k+1][1]),{c:GH,up:1})},W=(a,b,h,s=.5)=>{const M=TE(a,b);M.blocco(-s/2,M.l+s/2,y-1,y+h,-s/2,s/2,RC)};
   F([[8,151.7],[17.6,152.2],[16.6,169.4],[6.8,168.9]]);const A=[];for(let k=0;k<=9;k++){const g=(-90+k*20)*Math.PI/180;A.push([17.6+2.5*Math.cos(g),155.6+2.5*Math.sin(g)])}F(A);F([[17.1,161.4],[20,161.6],[19.7,166.6],[16.8,166.4]]);
   for(let k=0;k<9;k++)W(A[k],A[k+1],1.05,.45);W([20.1,161.5],[19.8,166.7],1.05);W([17.1,161.4],[20,161.5],1);W([16.8,166.6],[19.7,166.8],1);
-  W([7.9,151.5],[17.7,152],.7);W([17.6,152],[17.55,153.1],.95);W([17.4,158.1],[17.1,161.4],.85);W([16.8,166.6],[16.6,169.6],.85);W([6.7,169.2],[16.6,169.7],.4);W([7.4,160],[17.2,160.5],.8,.75);TE([7.8,151.8],[6.8,169]).blocco(0,17.2,y-1,y+.03,-.1,.1,PV);
-  // pilastrini di mattoni tondi, disposti a file; quattro dita di pavimento in cotto ancora in posto
-  for(const[z0,z1]of[[153,159],[161.4,168.6]])for(let i=0;i<9;i++)for(let j=0;z0+j*.78<z1;j++){const z=z0+j*.78,x=8.7+i*.78-(z-152)*.06,s=Math.sin(i*12.9+z*7.3);if((z<156&&(i<2||s>.5))||(z>165.5&&s>.45))continue;tronco(x,z,.13,.13,y,y+.42-(s>.2?.12:0),CT,6,CT)}
-  for(const[x,z,l,p]of[[11.6,157.3,2.6,1.4],[11.4,158.8,3.6,1.6],[11,162,3.8,1.8],[11.3,163.6,2.4,1.5]])scatola(x,z,l,p,y+.42,y+.5,CT,.05)}
+  W([7.9,151.5],[17.7,152],.7);W([17.6,152],[17.55,153.1],.95);W([17.4,158.1],[17.1,161.4],.85);W([16.8,166.6],[16.6,169.6],.85);W([6.7,169.2],[16.6,169.7],.4);W([7.4,160],[17.2,160.5],.72,.75);TE([7.8,151.8],[6.8,169]).blocco(0,17.2,y-1,y+.03,-.1,.1,PV);
+  // canaletta scura davanti alla nicchia
+  {const M=TE([17.15,161.4],[16.85,166.6]);q4(M.P(0,y+.02,-.07),M.P(M.l,y+.02,-.07),M.P(M.l,y+.02,.07),M.P(0,y+.02,.07),{c:FO,up:1})}
+  // pilastrini tondi in cotto a file parallele al muro, piu' alti vicino al muro, e piastroni quadrati ancora in posto
+  const ax=[.9987,.051],B=(u,v)=>[7.4+ax[0]*u-ax[1]*v,160+ax[1]*u+ax[0]*v],C1=c(.76,.42,.28,6),C2=c(.68,.35,.24,6);
+  for(const[m,file,u0,u1,L]of[[1,8,1.1,8.6,[[3,8],[3,8],[3.6,7.4],[3.6,5.4]]],[-1,6,2.4,8.4,[[3.4,7],[3.4,7],[4,6.4]]]]){
+   for(let j=0;j<file;j++)for(let i=0;u0+i*.62<u1;i++){const u=u0+i*.62,s=Math.abs(Math.sin(i*127.1+j*311.7+m)*4375.5)%1;if(j>2&&s>.86||j>4&&(i<(j-4)*1.6||s>.72))continue;const[x,z]=B(u,m*(.62+j*.62)),h=Math.max(.09,.44-Math.max(0,j-1)*.045-(j>1&&s>.6?.1:0));tronco(x,z,.12,.12,y,y+h,i+j&1?C1:C2,8)}
+   L.forEach(([a,b],j)=>{for(let u=a;u<b-.1;u+=.6){const[x,z]=B(u+.3,m*(.66+j*.6));scatola(x,z,.585,.585,y+.44,y+.52,Math.round(u/.6)+j&1?C1:C2,.051)}})}}
  {const M=TE([18.6,145.9],[21.9,146.1]),y=qt(20.5,151.5)+.2;M.blocco(0,3.3,y-1,y,0,.6,CT);M.blocco(0,.6,y-1,y,-5.4,0,CT);M.blocco(2.7,3.3,y-1,y,-5.4,0,CT);M.blocco(0,3.3,y-1,y,-6,-5.4,CT);q4(M.P(.6,y-.3,0),M.P(2.7,y-.3,0),M.P(2.7,y-.3,-5.4),M.P(.6,y-.3,-5.4),{c:c(.4,.38,.34,1),up:1})}
  // lampioni a globo lungo la via
  for(const[x,z]of[[25,134.5],[24.2,166.5]]){const y=qt(x,z),L=c(.96,.86,.6,2);tronco(x,z,.05,.05,y-.3,y+3.1,AC,6);tronco(x,z,.1,.23,y+3.1,y+3.3,L,8,0);tronco(x,z,.23,.1,y+3.3,y+3.5,L,8)}
- /* anfiteatro, secondo altri una cisterna: arena ovale, muretto chiaro, ingressi a coppie di muri */
- {const L=[[152.6,136.3],[148,137.6],[143.5,140.7],[139.5,144.5],[137,148.6]],R=[[136.2,150.4],[135,156],[135.3,161],[137.3,165.4],[139.2,168.2]],Z=[[141.4,169.8],[146,170],[152,166.5],[157,161],[160,154.5],[161.3,148],[160.3,140.5],[157.6,137]];for(const K of[L,R,Z])for(let k=1;k<K.length;k++)muretto(K[k-1],K[k],.7,.7,RC);
-  muri([[152.6,136.3,155.2,133],[155.4,137,157.4,133.9],[137,148.6,132.4,146.8],[136.2,150.4,131.6,148.6],[139.2,168.2,137.4,171],[141.4,169.8,140,172.4]],.95,.6,RC);muri([[127.7,160.6,128,164.6],[128,164.6,129.3,169.5]],1.2,.7)}
+ /* cisterna, detta anche anfiteatro: prato ovale piu' basso, muro a filo del terreno intorno, tre scalette d'ingresso tra due muretti */
+ {const A=OVB,T=OVB+.85,N=[.62,-.785],O=[-.931,-.364],S=[-.5,.866],L=OVA.map(([x,z])=>{const d=Math.hypot(x-148,z-152.8);return[x,z,(x-148)/d,(z-152.8)/d]}),
+   dir=(k,v)=>{L[k][2]=v[0];L[k][3]=v[1]},n=L.length,at=(q,d)=>[q[0]+q[2]*d,q[1]+q[3]*d],
+   W=(a,b,y,s)=>{const M=TE(a,b);M.blocco(-s/2,M.l+s/2,A-.7,y,-s/2,s/2,RC)};
+  // ingressi: indice del vertice prima del varco, direzione, lunghezza della scaletta
+  const V={[n-1]:[N,4],4:[O,4.9],9:[S,3.2]};for(const k in V){dir(+k,V[k][0]);dir((+k+1)%n,V[k][0])}
+  for(let k=0;k<n;k++){const p=L[k],q=L[(k+1)%n],v=V[k];
+   if(v){W(p,at(p,v[1]),T+.14,.5);W(q,at(q,v[1]),T+.1,.5);
+    for(let j=0;j<6;j++){const y=A+(j+1)*.85/6,a=v[1]*j/6,b=v[1]*(j+1)/6,m=(d,h)=>[pt(...[at(p,d)].flatMap(r=>[r[0],h,r[1]])),pt(...[at(q,d)].flatMap(r=>[r[0],h,r[1]]))],[e,f]=m(a,y),[g,h]=m(b,y),[i,l]=m(a,y-.3);q4(e,f,h,g,{c:LG,up:1});q4(i,l,f,e,{c:PG,n:[-v[0][0],0,-v[0][1]]})}}
+   else W(p,q,T+.05+.05*Math.sin(k*5.1),.6);
+   // scarpata erbosa dal filo del muro al terreno
+   const D=v?[v[1],7,9.5]:[.25,1.6,3.2,5,7,9.5],Y=(r,d)=>{const[x,z]=at(r,d),g=qt(x,z);if(d>9)return g-.12;const e=qt(...at(r,9.5)),t=Math.max(0,(d-1.2)/8.3);return Math.max(g+.06,T+(e-T)*t*t*(3-2*t))},P=(r,d)=>{const[x,z]=at(r,d);return pt(x,Y(r,d),z)};
+   for(let j=1;j<D.length;j++)q4(P(p,D[j-1]),P(q,D[j-1]),P(q,D[j]),P(p,D[j]),{c:ER,n:[0,1,0]})}
+  muri([[127.7,160.6,128,164.6],[128,164.6,129.3,169.5]],1.2,.7)}
  /* chiesa di Sant'Antonino, campanile e canonica: in pietra a vista */
  {const p=(q,h)=>[7000+q[0],h,21000+q[1]],o=(q,d,s)=>[q[0]+d[0]*s,q[1]+d[1]*s],AX=[.908,-.419],AT=[.419,.908];
   // corpo con tetto a due falde: a-b fronte verso gli scavi, cc e d dietro, colmo alla frazione f
@@ -590,7 +628,7 @@ let anim=null;const W3=(x,z,a=0)=>new T.Vector3(x-9600,quota(x,z)*stato.ex+a,z-1
 function vai(x,z,dist,az,alt,ms=2600){const t1=W3(x,z),a=az*Math.PI/180,b=alt*Math.PI/180,p1=t1.clone().add(new T.Vector3(Math.sin(a)*Math.cos(b),Math.sin(b),Math.cos(a)*Math.cos(b)).multiplyScalar(dist));const p0=cam.position.clone(),t0=ctl.target.clone(),salto=Math.min(3500,p0.distanceTo(p1)*.13),t=performance.now();
  if(!ms||matchMedia('(prefers-reduced-motion:reduce)').matches){cam.position.copy(p1);ctl.target.copy(t1);anim=null;tocca();return}
  anim=n=>{const k=Math.min(1,(n-t)/ms),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;cam.position.lerpVectors(p0,p1,e);cam.position.y+=Math.sin(Math.PI*e)*salto;ctl.target.lerpVectors(t0,t1,e);return k<1}}
-const VISTE={valle:()=>vai(8300,15900,32000,-34,42),veleia:()=>vai(7050,21118,185,-28,33),foro:()=>vai(7060,21087,mobile&&innerWidth<innerHeight?62:46,38,13),pieve:()=>vai(7053,21174,mobile&&innerWidth<innerHeight?62:44,-125+75,10),terme:()=>vai(7022,21156,mobile&&innerWidth<innerHeight?72:50,-68,31),conca:()=>vai(6300,20600,8200,28,27),sorgenti:()=>vai(3300,24700,4300,25,26),pianura:()=>vai(14600,5200,9000,200,30),chiesa:()=>vai(...SM(2,11),82,-104,13),presepe:()=>vai(...SM(-8,5.4),mobile&&innerWidth<innerHeight?34:21,-74,9)};
+const VISTE={valle:()=>vai(8300,15900,32000,-34,42),veleia:()=>vai(7050,21118,185,-28,33),foro:()=>vai(7060,21087,mobile&&innerWidth<innerHeight?62:46,38,13),iscrizione:()=>vai(7059.4,21088.2,mobile&&innerWidth<innerHeight?31:15,-6.5,mobile&&innerWidth<innerHeight?52:46),pieve:()=>vai(7053,21174,mobile&&innerWidth<innerHeight?62:44,-125+75,10),terme:()=>vai(7022,21156,mobile&&innerWidth<innerHeight?72:50,-68,31),conca:()=>vai(6300,20600,8200,28,27),sorgenti:()=>vai(3300,24700,4300,25,26),pianura:()=>vai(14600,5200,9000,200,30),chiesa:()=>vai(...SM(2,11),82,-104,13),presepe:()=>vai(...SM(-8,5.4),mobile&&innerWidth<innerHeight?34:21,-74,9)};
 const ris=[];{let ac=0;ris.push(CHP[0]);for(let k=1;k<CHP.length;k++){let[a,b]=CHP[k-1],[c,d]=CHP[k],l=Math.hypot(c-a,d-b),s=60-ac;while(s<=l){ris.push([a+(c-a)*s/l,b+(d-b)*s/l]);s+=60}ac=l-(s-60)}}
 const lis=ris.map((_,k)=>{let x=0,z=0,n=0;for(let a=Math.max(0,k-11);a<=Math.min(ris.length-1,k+11);a++){x+=ris[a][0];z+=ris[a][1];n++}return[x/n,z/n]}).reverse();
 const suP=u=>{u=Math.min(Math.max(u,0),lis.length-1.001);const i=u|0,f=u-i;return[lis[i][0]*(1-f)+lis[i+1][0]*f,lis[i][1]*(1-f)+lis[i+1][1]*f]};
