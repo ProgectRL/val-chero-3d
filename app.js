@@ -1245,7 +1245,7 @@ function badagnano(tri){
   Q([[8.5,b0,2.95],[11,b0,2.95],[11,-2.9,2.2],[8.5,-2.9,2.2]],{c:CV,up:1});for(const a of[8.6,10.9])box(a-.07,a+.07,-2.85,-2.7,-1,2.2,LE);
   // terrazza con ombrelloni chiusi e vasi
   box(10.5,26.2,-7.2,b0,-1,.06,GH);for(const a of[12.2,20.8]){box(a-.04,a+.04,-5.6,-5.52,0,2.7,LE);for(let k=0;k<7;k++){const v=(k,r)=>{const q=BD(a,-5.56);return[q[0]+r*Math.cos(k*.8976),0,q[1]+r*Math.sin(k*.8976)]},f=(k,r,h)=>{const q=v(k,r);q[1]=G+h;return q};q4(f(k,.24,1),f(k+1,.24,1),f(k+1,.05,2.6),f(k,.05,2.6),{c:CR})}}
-  for(let k=0;k<13;k++){const a=11+k*1.22;box(a-.2,a+.2,-7.1,-6.7,0,.38,MA);chioma(...BD(a,-6.9),.95,.32,SF,k%3?V1:RU,0)}
+  for(let k=0;k<13;k++){const a=11+k*1.22;box(a-.2,a+.2,-6.95,-6.55,0,.38,MA);chioma(...BD(a,-6.75),.95,.27,SF,k%3?V1:RU,0)}
   // verso la corte
   fin(S,y(13.7),4.2,1,1.9,1);fin(S,y(17.4),8.55,.8,1.15);fin(S,y(11),8.4,.75,1.1);for(const a of[11.6,15.4])fin(S,y(a),1,.8,1.4,0,CR);re(S,y(14.3),y(13.1),-.4,2.55,CR,.03);re(S,y(14.15),y(13.25),-.4,2.4,LE,.06);re(S,y(10),y(8.8),-.4,2.4,LE,.05);
   buche(S,[7.6,3.6],2.1,10.6,19.5);so(S,y(18.1),y(8.6),hi-.35,hi-.2,.3,.45,LE);suMuro(S,y(10.6),y(8.2),9,.9,(u,v)=>.3+.65*u+.08*Math.sin(u*11)-v,4);suMuro(S,y(16.9),y(14.5),4,.35,(u,v)=>.7-Math.abs(u-.5)*1.7-v,5);
