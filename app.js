@@ -797,7 +797,7 @@ function veleia(triF,oggi,roma){let dest=triF,ipotesi=false;const ALB=[],viola=q
   {const M=TE([T0[0]-.4,T0[1]],[T0[0]+.4,T0[1]]);M.blocco(.36,.44,G+35.4,G+37,-.04,.04,AC);M.blocco(.08,.72,G+36.3,G+36.38,-.04,.04,AC)}
   K.forEach((q,k)=>{const M=TE(an(K[(k+1)%4],2.15),an(q,2.15)),m=M.l/2;M.ogiva(m,G+22.3,G+24.2,.62,SC,.06);tri(M.P(m-.34,G+22.7,.1),M.P(m+.34,G+22.7,.1),M.P(m,G+23.9,.1),{c:c(.5,.4,.22,1),n:M.n});for(const[y0,y1]of[[10.7,13.4],[14.1,16.8],[17.5,20.1]]){for(const[a,b,e,f]of[[-1.3,y0,-1.2,y1],[1.2,y0,1.3,y1],[-1.3,y1-.1,1.3,y1]])M.r(m+a,G+b,m+e,G+f,PS,.05);M.r(m-.18,G+y0+1.2,m+.18,G+y0+1.45,SC,.05)}if(k==0||k==1){M.r(m-.6,G+20.62,m+.6,G+21.45,MB,.12);M.r(m-.03,G+21,m+.03,G+21.38,SC,.15);M.r(m,G+21,m+.3,G+21.06,SC,.15)}})}
 }
-/* ---------- Uccellaia: piante dalla foto aerea, fronti da foto da terra; retri, altezze minori e stalla stimati ---------- */
+/* ---------- Uccellaia: piante dalla foto aerea, fronti da foto da terra; altezze e misure dei particolari stimate ---------- */
 // s = metri lungo il fronte da ovest a est, t = metri dal fronte verso il cortile (a sud)
 const UC=(s,t)=>[5087.49+.965*s+.262*t,22641.07-.262*s+.965*t];
 // alberi comuni a Uccellaia e Case Bruciate
@@ -806,10 +806,12 @@ function alberi(tri){const{c,q4,telaio}=arnesi(tri),LE=c(.24,.15,.12,1);
  const TO=[[.2,.3],[.35,.85],[.6,1],[.82,.72],[1,.12]],AB=[[.1,1],[.3,.8],[.5,.58],[.7,.38],[.88,.18],[1,.02]],SF=[[-.2,.85],[.35,1],[.75,.95],[1,.45],[1.03,.02]];
  const chioma=(x,z,h,r,F,col,fusto=1)=>{const y=quota(x,z),m=9,V=(k,i)=>{const q=F[k][1]*r*(1+.13*Math.sin(x*3.1+z*1.7+k*2.3+(i%m)*2.7)),g=i/m*6.28319+k*.3;return[x+q*Math.cos(g),y+h*F[k][0],z+q*Math.sin(g)]};if(fusto){const M=telaio([x-.18,z],[x+.18,z]);M.blocco(0,.36,y-.4,y+h*(F[0][0]+.1),-.18,.18,LE)}for(let k=0;k<F.length-1;k++)for(let i=0;i<m;i++){const w=1.12-.3*(k%2)+.12*Math.sin(i*2.1+k);q4(V(k,i),V(k,i+1),V(k+1,i+1),V(k+1,i),{c:[col[0]*w,col[1]*w,2+(col[2]-2)*w]})}};
  return{chioma,TO,AB,SF}}
-const ucQui=(x,z)=>{if(Math.hypot(x-5129,z-22631)<15)return true;const e=x-5087.49,n=z-22641.07,s=.965*e-.262*n,t=.262*e+.965*n;return s>-17&&s<14&&t>-7&&t<3&&!(s<-11.2)};
+const ucQui=(x,z)=>{if(Math.hypot(x-5129,z-22631)<15)return true;const e=x-5087.49,n=z-22641.07,s=.965*e-.262*n,t=.262*e+.965*n;return s>-27&&s<14&&t>-7&&t<3||Math.hypot(x-5049.5,z-22650)<4||Math.hypot(x-5037,z-22668.5)<4};
 function uccellaia(tri){
- const{c,MA,SC,FI,q4,giu,telaio}=arnesi(tri),{chioma,TO,AB,SF}=alberi(tri),W=12.2,D=5.4,G=quota(...UC(2,1.5)),B=G-2.5,p=(s,t,h)=>{const q=UC(s,t);return[q[0],G+h,q[1]]};
+ const{c,MA,SC,FI,q4,giu,telaio}=arnesi(tri),{chioma,TO,AB,SF}=alberi(tri),MT=c(.7,.42,.3,3),W=12.2,D=5.4,G=quota(...UC(2,1.5)),B=G-2.5,p=(s,t,h)=>{const q=UC(s,t);return[q[0],G+h,q[1]]};
  const CR=c(1.16,1.12,.93,1),GI=c(1.16,.97,.62,1),GR=c(.36,.42,.5,1),CO=c(.62,.41,.32,4),CV=c(.66,.33,.23,4),BI=c(.93,.92,.88,1),LE=c(.24,.15,.12,1),CE=c(.62,.61,.58,1),LA=c(.8,.76,.69,1),PO=c(.47,.36,.31,5),SI=c(.68,.62,.15,1),VP=c(.27,.4,.16,1),up=col=>({c:col,up:1});
+ // antenna parabolica: disco chiaro rivolto a sud, su un palo
+ const parabola=(s,t,h,R)=>{const f=k=>{const g=k/10*6.28319;return p(s+R*Math.cos(g),t+.12-R*.35*Math.sin(g),h+R*.95*Math.sin(g))};for(let k=0;k<10;k++)tri(f(k),f(k+1),p(s,t-.08,h),{c:c(.88,.88,.86,1)});box(s-.03,s+.03,t-.14,t-.08,h-R-.7,h,SC)};
  // telai dei quattro lati; sul fronte le misure s crescono verso est
  const F=telaio(UC(W,0),UC(0,0)),fr=(s0,s1,h0,h1,col,o=.05)=>F.r(W-s1,G+h0,W-s0,G+h1,col,o),box=(s0,s1,t0,t1,h0,h1,col)=>F.blocco(W-s1,W-s0,G+h0,G+h1,t0,t1,col);
  const lato=(s0,t0,s1,t1,h,col,luci)=>{const M=telaio(UC(s0,t0),UC(s1,t1));M.r(0,B,M.l,G+h,col,0,luci?{y:G+h,se:.2}:{});return M};
@@ -827,18 +829,19 @@ function uccellaia(tri){
  for(const s of[2.55,6.12,9.4]){pers(s,s==6.12?3.12:3.48,5.17,.44,s!=6.12);pers(s,5.63,6.52)}
  fr(2.17,3.03,.72,2.2,FI,.05);for(let k=0;k<5;k++)fr(2.26+k*.17,2.285+k*.17,.72,2.2,SC,.08);for(const h of[1.1,1.5,1.9])fr(2.17,3.03,h,h+.025,SC,.08);for(const s of[1.95,3.25])fr(s-.21,s+.21,.68,2.24,GR,.09);box(2.05,3.15,0,.12,.6,.72,BI);fr(2.07,3.13,2.22,2.3,MA,.04);
  // pluviale e comignoli
- box(.28,.38,.02,.12,0,H-.3,LE);for(const[s,k]of[[1.1,0],[10.7,1]]){box(s-.3,s+.3,tm-.3,tm+.3,8.4,9.9,k?MA:CE);box(s-.4,s+.4,tm-.4,tm+.4,9.9,10,MA);if(k){const v=p(s,tm,10.7),q=[[-.32,-.32],[.32,-.32],[.32,.32],[-.32,.32]].map(a=>p(s+a[0],tm+a[1],10));q.forEach((a,j)=>tri(a,q[(j+1)%4],v,up(MA)))}else box(s-.32,s+.32,tm-.32,tm+.32,10.1,10.25,CO)}
+ box(.28,.38,.02,.12,0,H-.3,LE);for(const[s,k]of[[1.1,0],[10.7,1]]){box(s-.3,s+.3,tm-.3,tm+.3,8.4,9.9,MA);box(s-.4,s+.4,tm-.4,tm+.4,9.9,10,MA);if(k){const v=p(s,tm,10.7),q=[[-.32,-.32],[.32,-.32],[.32,.32],[-.32,.32]].map(a=>p(s+a[0],tm+a[1],10));q.forEach((a,j)=>tri(a,q[(j+1)%4],v,up(MA)))}else{for(const[x,z]of[[-.27,-.27],[.27,-.27],[-.27,.27],[.27,.27]])box(s+x-.07,s+x+.07,tm+z-.07,tm+z+.07,10,10.4,MA);box(s-.2,s+.2,tm-.2,tm+.2,10,10.4,SC);for(const z of[-1,1])q4(p(s-.45,tm+z*.5,10.35),p(s+.45,tm+z*.5,10.35),p(s+.45,tm,10.65),p(s-.45,tm,10.65),up(CO))}}
+ parabola(.45,tm,9.6,.45);parabola(14.7,-4.6,4.5,.62)
  // balconcino bianco a croci
  {const a=4.9,b=7.45,d=.95,y=3.1,X=(P0,P1,n)=>{for(let k=0;k<n;k++){const f=j=>[P0[0]+(P1[0]-P0[0])*j/n,P0[1]+(P1[1]-P0[1])*j/n];const A=f(k+.06),C=f(k+.94);for(const[u,v]of[[.12,.8],[.8,.12]])q4(p(...A,y+u),p(...C,y+v),p(...C,y+v+.1),p(...A,y+u+.1),{c:BI})}};
   box(a,b,0,d,y-.14,y,BI);for(const[s0,s1,t0,t1]of[[a,b,d-.08,d],[a,a+.08,0,d],[b-.08,b,0,d]])for(const h of[.02,.88])box(s0,s1,t0,t1,y+h,y+h+.09,BI);for(let k=0;k<=4;k++){const s=a+.04+k*(b-a-.08)/4;box(s-.04,s+.04,d-.08,d,y,y+.95,BI)}X([a,d-.04],[b,d-.04],4);X([a+.04,0],[a+.04,d],1);X([b-.04,0],[b-.04,d],1)}
  // veranda: tetto in coppi a una falda, vetrate scure
- {const a=5.1,b=15.6,d=2.9,hw=2.98,he=2.38;q4(p(a-.3,0,hw),p(b+.3,0,hw),p(b+.3,d+.35,he),p(a-.3,d+.35,he),up(CV));q4(p(a-.3,0,hw-.13),p(b+.3,0,hw-.13),p(b+.3,d+.35,he-.13),p(a-.3,d+.35,he-.13),{c:LE});for(const s of[a-.3,b+.3])q4(p(s,0,hw-.2),p(s,d+.35,he-.2),p(s,d+.35,he+.02),p(s,0,hw+.02),{c:LE});box(a-.3,b+.3,d+.3,d+.42,he-.17,he+.02,SC);
-  const vetro=(A,C,n)=>{const M=telaio(UC(...A),UC(...C)),w=M.l/n;M.r(0,B,M.l,G+2.42,LE);for(let k=0;k<n;k++){M.r(k*w+.07,G+.12,(k+1)*w-.07,G+.95,c(.42,.4,.38,1),.03);M.r(k*w+.07,G+1.05,(k+1)*w-.07,G+2.2,FI,.03)}};
-  vetro([a,d],[a,0],4);vetro([b,d],[a,d],11);vetro([b,0],[b,d],3)}
+ {const a=5.1,b=12.15,d=2.9,hw=2.98,he=2.38;q4(p(a-.3,0,hw),p(b+.3,0,hw),p(b+.3,d+.35,he),p(a-.3,d+.35,he),up(CV));q4(p(a-.3,0,hw-.13),p(b+.3,0,hw-.13),p(b+.3,d+.35,he-.13),p(a-.3,d+.35,he-.13),{c:LE});for(const s of[a-.3,b+.3])q4(p(s,0,hw-.2),p(s,d+.35,he-.2),p(s,d+.35,he+.02),p(s,0,hw+.02),{c:LE});box(a-.3,b+.3,d+.3,d+.42,he-.17,he+.02,SC);
+  const vetro=(A,C,n)=>{const M=telaio(UC(...A),UC(...C)),w=M.l/n;M.r(0,B,M.l,G+2.42,LE);M.r(0,B,M.l,G+.5,CE,.03);M.r(0,G+.5,M.l,G+.72,MA,.05);for(let k=0;k<n;k++)M.r(k*w+.06,G+.8,(k+1)*w-.06,G+2.05,FI,.03);M.r(0,G+2.08,M.l,G+2.2,c(.42,.27,.19,1),.06)};
+  vetro([a,d],[a,0],4);vetro([b,d],[a,d],7);vetro([b,0],[b,d],4);{const M=telaio(UC(b,0),UC(b,d));M.piatto([[0,G+2.2],[M.l,G+2.2],[M.l,G+2.3],[0,G+2.85]],c(.36,.23,.17,1),.02);for(let u=.2;u<M.l;u+=.2)M.r(u,G+2.2,u+.02,G+2.83-u*.18,SC,.04)}for(const s of[a,b])box(s-.16,s+.16,d-.16,d+.16,-1,2.3,CE)}
  // rustico basso a est, falda che scende verso l'esterno
- {const a=W,b=15.2,t0=-4.8,t1=-.4,h0=4.1,h1=3.1;for(const[A,C]of[[[b,t1],[a,t1]],[[a,t0],[b,t0]]]){const M=telaio(UC(...A),UC(...C)),L=A[0]==b;M.piatto([[0,B],[M.l,B],[M.l,G+(L?h0:h1)],[0,G+(L?h1:h0)]],CE,0)}lato(b,t0,b,t1,h1,CE);q4(p(a,t0-.3,h0+.1),p(a,t1+.4,h0+.1),p(b+.4,t1+.4,h1-.05),p(b+.4,t0-.3,h1-.05),up(CV));q4(p(a,t1+.4,h0-.12),p(b+.4,t1+.4,h1-.27),p(b+.4,t1+.4,h1-.05),p(a,t1+.4,h0+.1),{c:SC})}
+ {const a=W,b=15.2,t0=-4.8,t1=.05,h0=4.1,h1=3.1;for(const[A,C]of[[[b,t1],[a,t1]],[[a,t0],[b,t0]]]){const M=telaio(UC(...A),UC(...C)),L=A[0]==b;M.piatto([[0,B],[M.l,B],[M.l,G+(L?h0:h1)],[0,G+(L?h1:h0)]],CE,0)}{const M=lato(b,t0,b,t1,h1,CE);M.r(3.4,G+.9,3.9,G+2.1,BI,.03);M.r(3.46,G+.96,3.84,G+2.04,FI,.05)}{const M=telaio(UC(b,t1),UC(a,t1)),w=[c(.5,.31,.2,1),c(.42,.26,.17,1),c(.55,.35,.22,1)];M.r(.38,G-.6,2.92,G+2.68,LA,.02);for(let k=0;k<12;k++)M.r(.45+k*.2,G-.6,.64+k*.2,G+2.6,w[k*7%3],.05);for(const h of[.25,2.2])for(const u of[.45,2.1])M.r(u,G+h,u+.72,G+h+.06,SC,.08);M.r(1.35,G+1.15,1.95,G+1.21,SC,.08)}box(a+.1,b,t1,3.2,-.9,-.02,CE);q4(p(a,t0-.3,h0+.1),p(a,t1+.4,h0+.1),p(b+.4,t1+.4,h1-.05),p(b+.4,t0-.3,h1-.05),up(CV));q4(p(a,t1+.4,h0-.12),p(b+.4,t1+.4,h1-.27),p(b+.4,t1+.4,h1-.05),p(a,t1+.4,h0+.1),{c:SC})}
  // corpo giallo più basso, con scala esterna
- {const a=-4.3,h=5.5;fr(a,0,-2.5,h,GI,0);F.r(W,G+h-.7,W-a,G+h,GI,.01,{y:G+h-.45,se:.2});lato(a,-D,0,-D,h,c(.9,.76,.5,1));falde(a,-.02,-D-.5,1.25,h-.05,h-.05,tm,6.6,CO,BI);
+ {const a=-4.3,h=5.5;fr(a,0,-2.5,h,GI,0);F.r(W,G+h-.7,W-a,G+h,GI,.01,{y:G+h-.45,se:.2});{const M=lato(a,-D,0,-D,h,c(.9,.76,.5,1)),f=(u,h0,h1,w)=>{M.r(u-w-.1,G+h0-.1,u+w+.1,G+h1+.1,CE,.04);M.r(u-w,G+h0,u+w,G+h1,FI,.07);M.r(u-.02,G+h0,u+.02,G+h1,BI,.09)};f(2.3,3.3,4.6,.42);f(2.6,-.2,.55,.4);for(let k=0;k<5;k++)M.r(2.26+k*.16,G-.2,2.29+k*.16,G+.55,BI,.1);M.r(0,B,.4,G+h,MT,.05)}falde(a,-.02,-D-.5,1.25,h-.05,h-.05,tm,6.6,CO,BI);
   fr(-3.62,-2.16,2.9,5.35,CE,.03);fr(-3.5,-2.28,2.9,5.24,GR,.06);fr(-3.32,-3.02,3.1,5.05,FI,.08);fr(-3.12,-2.1,0,2.1,BI,.04);fr(-3.03,-2.19,.06,2.02,c(.4,.34,.31,1),.06);for(let k=0;k<7;k++)fr(-3.02+k*.135,-2.985+k*.135,.06,2.02,BI,.08);fr(-3.03,-2.19,.82,.9,BI,.08);
   fr(-1.05,-.35,1.15,1.72,FI,.05);
   // finestra ad arco ribassato con ghiera di mattoni
@@ -848,57 +851,176 @@ function uccellaia(tri){
   const s0=-1.95,s1=2.35,n=15,f=s=>2.88*(1-(s-s0)/(s1-s0));for(let k=0;k<n;k++){const s=s0+(k+.5)*(s1-s0)/n;box(s-.16,s+.16,.2,1.08,f(s)-.05,f(s),LA)}for(const t of[.18,1.1])trave([s0,t,2.62],[s1,t,-.12],.05,GR);
   trave([s0,1.1,3.82],[s1,1.1,.95],.025,GR);for(let s=s0;s<=s1;s+=.2)box(s-.012,s+.012,1.088,1.112,f(s)-.1,f(s)+.95,GR);
   box(a+.05,s0,1.08,1.13,3.78,3.83,GR);box(a+.05,a+.1,0,1.13,3.78,3.83,GR);for(let s=a+.1;s<s0;s+=.15)box(s-.012,s+.012,1.09,1.115,2.88,3.8,GR);for(let t=.1;t<1.1;t+=.15)box(a+.06,a+.085,t-.012,t+.012,2.88,3.8,GR)}
- // stalla a ovest: volume dalla foto aerea, con la tettoia che avanza sul cortile
- {const a=-15.7,b=-4.3,h=5.6,t0=-6.2,LM=c(.8,.77,.7,1),MT=c(.68,.4,.29,3),V=telaio(UC(b,0),UC(a,0));V.r(0,B,V.l,G+h,MT);V.r(0,B,V.l,G+2.6,CE,.03);for(const u of[2.8,6.8])V.r(u,G-.3,u+2.4,G+2.4,LE,.06);lato(a,t0,b,t0,h-.7,MT);
-  for(const M of[lato(a,0,a,t0,h-.1,MT),lato(b,t0,b,0,h-.1,MT)])M.piatto([[0,G+h-.1],[M.l,G+h-.1],[M.l/2,G+6.5]],MT,0);
-  falde(a-.3,b+.02,t0-.4,.7,h-.3,h-.2,-3,6.62,LM,LE);q4(p(a-.3,-.4,5.35),p(b+.05,-.4,5.35),p(b+.05,6,3.75),p(a-.3,6,3.75),up(LM));q4(p(a-.3,6,3.55),p(b+.05,6,3.55),p(b+.05,6,3.77),p(a-.3,6,3.77),{c:SC});for(let k=0;k<4;k++){const s=a+.2+k*(b-a-.6)/3,y=quota(...UC(s,5.6))-G;box(s-.15,s+.15,5.4,5.7,y-1,3.75,CE)}}
+ // attrezzi per i rustici: falda con spessore, parete con aperture vere, trattore, balla di fieno, staccionata
+ const piano=(a,b,d,e,col,sotto=LE)=>{const g=(q,k)=>[q[0],q[1]-k,q[2]];q4(a,b,d,e,up(col));q4(g(a,.12),g(b,.12),g(d,.12),g(e,.12),{c:sotto});for(const[u,v]of[[a,b],[b,d],[d,e],[e,a]])q4(g(u,.18),g(v,.18),v,u,{c:SC})};
+ const forata=(M,u0,u1,h0,h1,L,col)=>{let u=u0;for(const[a,b,k0,k1]of L){M.r(u,h0,a,h1,col);M.r(a,h0,b,k0,col);M.r(a,k1,b,h1,col);u=b}M.r(u,h0,u1,h1,col)};
+ const ruota=(M,u,h,R,o,l,col)=>{const n=12,V=(k,x,q=R)=>{const g=k/n*6.28319;return M.P(u+q*Math.cos(g),h+q*Math.sin(g),x)},ne=c(.13,.13,.14,1);for(let k=0;k<n;k++){q4(V(k,o-l),V(k+1,o-l),V(k+1,o+l),V(k,o+l),{c:ne});for(const x of[o-l,o+l]){q4(V(k,x),V(k+1,x),V(k+1,x,R*.6),V(k,x,R*.6),{c:ne});tri(V(k,x,R*.6),V(k+1,x,R*.6),M.P(u,h,x),{c:col})}}};
+ // trattore: da dietro (q) verso il muso (v); con cabina o con il solo arco di protezione
+ const trattore=(q,v,col,cabina)=>{const M=telaio(q,v),y=quota(...q)+.05,b=(u0,u1,h0,h1,o,k)=>M.blocco(u0,u1,y+h0,y+h1,-o,o,k),ro=c(.8,.3,.2,1);b(1.7,3.3,.75,1.45,.36,col);b(3.3,3.36,.8,1.4,.3,BI);b(.4,1.75,.6,1.05,.45,SC);for(const o of[-.72,.72]){M.blocco(.15,1.3,y+1.4,y+1.5,o-.24,o+.24,col);ruota(M,.7,y+.78,.78,o,.2,ro);ruota(M,2.85,y+.5,.5,o*.9,.14,ro)}
+  if(cabina){b(.35,1.6,1.5,2.4,.55,FI);b(.25,1.75,2.4,2.5,.66,col);for(const u of[.32,1.55])for(const o of[-.55,.55])M.blocco(u,u+.08,y+1.4,y+2.4,o-.04,o+.04,col)}else{for(const o of[-.45,.45])M.blocco(.4,.48,y+1.05,y+2.3,o-.04,o+.04,SC);b(.4,.48,2.22,2.3,.45,SC);b(.75,1.15,1.05,1.35,.25,SC)}M.blocco(2.3,2.38,y+1.45,y+2.1,.15,.23,SC)};
+ const balla=(q,y,h=1.2,R=.62)=>{const n=10,V=(k,h)=>{const g=k/n*6.28319;return[q[0]+R*Math.cos(g),y+h,q[1]+R*Math.sin(g)]},P=c(.66,.58,.4,1),K=[[0,.3,P],[.3,.72,c(.63,.45,.36,1)],[.72,1,P]];for(let k=0;k<n;k++){for(const[a,b,w]of K)q4(V(k,a*h),V(k+1,a*h),V(k+1,b*h),V(k,b*h),{c:w});tri(V(k,h),V(k+1,h),[q[0],y+h,q[1]],up(P))}};
+ const palo=(q,h,w,col)=>{const M=telaio([q[0]-w,q[1]],[q[0]+w,q[1]]),y=quota(...q);M.blocco(0,2*w,y-.4,y+h,-w,w,col)},A1=c(.56,.51,.45,1),A2=c(.45,.38,.31,1),A3=c(.68,.65,.6,1);
+ const staccionata=L=>{for(let j=1;j<L.length;j++){const a=L[j-1],b=L[j],l=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.round(l/2)),f=k=>[a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n];for(let k=0;k<n;k++){const u=f(k),v=f(k+1),M=telaio(u,v),y0=quota(...u),y1=quota(...v);palo(u,1.25,.05,A2);[.25,.6,.95].forEach((h,i)=>{const e=.06*Math.sin(k*2.7+i*1.9+j),w=[A1,A2,A3][(k+i+j)%3];q4(M.P(0,y0+h+e),M.P(M.l,y1+h-e),M.P(M.l,y1+h+.14-e),M.P(0,y0+h+.14+e),{c:w})})}}};
+ const BC=c(.86,.83,.76,3),LM=c(.8,.77,.7,4),IG=c(.62,.61,.58,1),TU=c(1,.55,.36,4),RT=c(.85,.33,.2,1);
+ // portico in mattoni: tetto continuo con il corpo giallo, aperto verso il cortile e, in alto, verso il prato
+ {const a=-14.7,b=-4.3,N=telaio(UC(a,-D),UC(b,-D)),nu=s=>s-a,ch=-8.2,y=s=>quota(...UC(s,3))-G;
+  piano(p(a-.05,-D-.55,5.37),p(b+.02,-D-.55,5.37),p(b+.02,tm,6.6),p(a-.05,tm,6.6),CO);piano(p(a-.05,6.3,3.85),p(b+.3,6.3,3.85),p(b+.3,1.3,5.36),p(a-.05,1.3,5.36),LM);piano(p(a-.05,1.3,5.36),p(b+.02,1.3,5.36),p(b+.02,tm,6.6),p(a-.05,tm,6.6),LM);
+  N.r(0,B,N.l,G+1.8,IG);N.r(0,G+1.8,nu(ch),G+2.35,BC);N.r(nu(ch),G+1.8,N.l,G+5.4,IG);N.r(nu(-6.3)-.52,G+3.15,nu(-6.3)+.52,G+4.65,CE,.04);N.r(nu(-6.3)-.42,G+3.25,nu(-6.3)+.42,G+4.55,FI,.07);N.r(nu(-6.3)-.6,G+4.65,nu(-6.3)+.6,G+4.8,LE,.06);for(const s of[-13,-10.2,-7])N.r(nu(s)-.45,G+.1,nu(s)+.45,G+.75,FI,.05);
+  for(const s of[a+.25,-11.5,ch])box(s-.25,s+.25,-D,-D+.5,-1,5.4,MT);
+  for(const[s,t,h]of[[a+.3,5.6,3.9],[-9.2,5.6,3.9],[b-.1,5.6,3.9],[a+.3,-.4,5.8],[-9.2,-.4,5.8]])box(s-.3,s+.3,t-.3,t+.3,-1.6,h,MT);
+  box(a,b,5.45,5.7,3.7,3.95,LE);for(const t of[-.4,tm])box(a,b,t-.12,t+.12,t<-1?6.25:5.65,t<-1?6.5:5.88,LE);
+  // stanza chiusa accanto al corpo giallo e pavimento
+  {const M=telaio(UC(b,-.2),UC(ch,-.2)),V=telaio(UC(ch,-.2),UC(ch,-D));M.r(0,B,M.l,G+5.8,IG);M.r(M.l-.5,B,M.l,G+5.8,MT,.04);M.r(1,G-.3,2,G+1.9,LE,.05);V.piatto([[0,B],[V.l,B],[V.l,G+5.4],[V.l-2.6,G+6.5],[0,G+5.75]],IG,0);const E=telaio(UC(b,-D),UC(b,-.2));E.r(0,B,E.l,G+5.4,MT);q4(p(a,-D,y(a)+.12),p(b,-D,y(b)+.12),p(b,5.9,y(b)+.12),p(a,5.9,y(a)+.12),up(CE))}
+  trattore(UC(-12.2,3.6),UC(-12,-1),c(.95,.5,.22,1),0);
+  // cingolato arancione e pala
+  {const M=telaio(UC(-9.6,3.9),UC(-9.4,0)),g=quota(...UC(-9.6,3.9))+.15,OR=c(.95,.45,.16,1);for(const o of[-.6,.6])M.blocco(0,2.4,g,g+.6,o-.18,o+.18,c(.3,.22,.18,1));M.blocco(.9,2.5,g+.5,g+1.2,-.35,.35,OR);M.blocco(.1,.9,g+.4,g+.85,-.45,.45,OR);M.blocco(-1.7,-.7,g-.1,g+.35,-1,1,c(.5,.27,.18,1))}}
+ // tettoia bassa verso il prato: lamiera arancione, pali di legno, fianco rosso
+ {const a=-15.1,b=-3.2,e=-10.1,g=quota(...UC(-9,-9))-G,h0=g+2.6,h1=2.12;piano(p(a,e,h0),p(b,e,h0),p(b,-D,h1),p(a,-D,h1),TU);for(const s of[-14.4,-9.6,-4])box(s-.12,s+.12,-9.5,-9.26,g-.7,h0+.02,A3);box(a+.2,b-.2,-9.5,-9.26,h0-.14,h0+.04,LE);for(let s=a+.5;s<b;s+=.9)q4(p(s,e+.1,h0-.1),p(s,-D,h1-.1),p(s,-D,h1-.26),p(s,e+.1,h0-.26),{c:LE});
+  const M=telaio(UC(b-.15,-9.7),UC(b-.15,-D));M.piatto([[0,B],[M.l,B],[M.l,G+h1-.1],[0,G+h0-.08]],RT,0);for(let u=.12;u<M.l;u+=.24)M.r(u,B,u+.07,G+h1-.35,c(.66,.24,.15,1),.02);
+  trattore(UC(-13.6,-7.3),UC(-10,-7.3),c(.93,.33,.2,1),1);
+  // seminatrice rossa, telaio giallo e attrezzo arrugginito
+  const k=quota(...UC(-10.5,-9.2))-G;box(-11.9,-9.7,-9.2,-8.5,k+.75,k+1.25,c(.85,.2,.2,1));box(-11.9,-9.7,-9.25,-8.45,k+1.25,k+1.33,SC);for(const s of[-11.8,-10.8,-9.8])box(s-.05,s+.05,-9.1,-8.6,k,k+.8,c(.85,.2,.2,1));box(-9.1,-8.3,-9,-8.6,k,k+1.3,c(.9,.83,.55,1));box(-7.4,-5.2,-8.8,-7.8,k+.3,k+.8,c(.45,.27,.2,1));box(-7,-5.6,-8.5,-8.1,k+.8,k+1.15,c(.55,.32,.22,1))}
+ // fienile in blocchi di cemento: finestre senza infissi, testata aperta con pilastro tondo, balle a tre file
+ {const a=-24.4,b=-14.72,t0=-5.2,t1=4.9,h=4.15,rc=-.3,hc=5.7,y=(s,t)=>quota(...UC(s,t))-G;
+  piano(p(a-.9,t0-.7,h-.12),p(b,t0-.7,h-.12),p(b,rc,hc),p(a-.9,rc,hc),LM);piano(p(a-.9,t1+.8,h-.14),p(b,t1+.8,h-.14),p(b,rc,hc),p(a-.9,rc,hc),LM);
+  const N=telaio(UC(a,t0),UC(b,t0)),S=telaio(UC(b,t1),UC(a,t1));forata(N,0,N.l,B,G+h,[[1.45,2.95,G+.9,G+2.3],[4.25,5.15,G+.9,G+2.3],[6.5,8.2,G+.9,G+2.35]],BC);forata(S,0,S.l,B,G+h,[[1.8,2.9,G+.75,G+2.3],[4.3,5.2,G+.55,G+2.4],[6.7,8.7,G+.8,G+2.35]],BC);
+  const E=telaio(UC(b,t0),UC(b,t1));E.piatto([[0,B],[E.l,B],[E.l,G+h],[E.l*.485,G+hc-.1],[0,G+h]],BC,0);
+  box(a,a+.4,t0,t0+.75,-2,h,BC);box(a,a+.4,t1-.75,t1,-2,h,BC);{const q=UC(a+.25,rc),n=10,V=(k,h)=>[q[0]+.27*Math.cos(k/n*6.28319),G+h,q[1]+.27*Math.sin(k/n*6.28319)];for(let k=0;k<n;k++)q4(V(k,-2),V(k+1,-2),V(k+1,4.9),V(k,4.9),{c:c(.85,.83,.79,1)})}
+  box(a+.15,a+.4,rc-.12,rc+.12,4.9,hc-.15,LE);for(const s of[a+.2,-21,-17.8])for(const[u,v]of[[t0,h-.1],[t1,h-.1]])trave([s,u,v-.14],[s,rc,hc-.32],.08,c(.42,.25,.17,1));
+  for(let i=0;i<6;i++)for(let j=0;j<6;j++){const n=j<3?3:j<5?(i<1?1:2):i>1&&i<4?1:0,s=a+1.15+i*1.4,t=t0+.85+j*1.42,q=UC(s+.06*Math.sin(i*3+j),t);for(let k=0;k<n;k++)balla(q,G+y(s,t)+k*1.21)}}
+ // tettoia dei trattori: falda unica alta verso il cortile, assito grigio a nord e scuro a sud
+ {const a=[5051,22643.4],b=[5053.4,22655.8],d=[5046.3,22657.1],e=[5044.1,22644.7],m=(u,v)=>{const x=k=>(a[k]*(1-u)+b[k]*u)*(1-v)+(e[k]*(1-u)+d[k]*u)*v;return[x(0),x(1)]},g=quota(...m(.4,.3)),P=(u,v,h)=>{const q=m(u,v);return[q[0],g+h,q[1]]},h0=4.4,h1=3.1,GA=c(.7,.7,.74,1),SB=c(.33,.26,.22,1);
+  piano(P(-.04,-.1,h0+.1),P(1.04,-.1,h0+.1),P(1.04,1.05,h1),P(-.04,1.05,h1),c(.79,.75,.7,4));
+  const T=(q,v,k0,k1,col)=>{const M=telaio(q,v);M.piatto([[0,g-1.3],[M.l,g-1.3],[M.l,g+k1],[0,g+k0]],col,0);for(let u=.3;u<M.l;u+=.3)M.r(u,g-1.3,u+.03,g+Math.min(k0,k1),SC,.02);return M};T(m(0,1),m(0,.03),h1-.1,h0-.15,GA);T(m(1,.45),m(1,1),h0-.75,h1-.1,SB);T(m(1,1),m(0,1),h1-.1,h1-.1,SB);
+  for(const u of[.03,.36,.68,.98])for(const v of[.02,.5]){const q=m(u,v),M=telaio(q,[q[0]+.2,q[1]]);M.blocco(0,.2,g-1,g+h0-.1-v*1.3,-.1,.1,A2)}{const q=P(0,.02,h0-.22),v=P(1,.02,h0-.22);q4(q,v,[v[0],v[1]+.24,v[2]],[q[0],q[1]+.24,q[2]],{c:A2})}
+  trattore(m(.17,.55),m(.17,0),c(.9,.33,.2,1),1);trattore(m(.38,.6),m(.38,0),c(.75,.25,.18,1),0);for(let i=0;i<4;i++)for(let j=0;j<3;j++)for(let k=0;k<[3,2,1][j];k++){const q=m(.55+i*.125,.24+j*.21);balla(q,Math.min(g,quota(...q))+k*1.21,1.2,.6)}}
+ // tettoia bassa di legno e lamiera in fondo al cortile
+ {const a=[5041.4,22664.2],b=[5031.2,22666.8],d=[5033,22672.9],e=[5042.9,22669.8],g=quota(5037,22668),P=(q,h)=>[q[0],g+h,q[1]],SB=c(.35,.28,.23,1);piano(P(a,2.9),P(b,2.9),P(d,2.2),P(e,2.2),c(.8,.55,.42,4));for(const[q,v,k0,k1]of[[b,d,2.75,2.1],[d,e,2.1,2.1],[e,a,2.1,2.75]]){const M=telaio(q,v);M.piatto([[0,g-1],[M.l,g-1],[M.l,g+k1],[0,g+k0]],SB,0);for(let u=.3;u<M.l;u+=.35)M.r(u,g-1,u+.04,g+Math.min(k0,k1),SC,.02)}for(const f of[.02,.34,.66,.98])palo([a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f],2.75,.09,A3)}
+ // attrezzi e bidoni davanti al fienile, masso nel cortile
+ {const u=(s,t,w,h,col)=>{const q=UC(s,t),y=quota(...q),n=8,V=(k,h)=>[q[0]+w*Math.cos(k/n*6.28319),y+h,q[1]+w*Math.sin(k/n*6.28319)];for(let k=0;k<n;k++){q4(V(k,-.2),V(k+1,-.2),V(k+1,h),V(k,h),{c:col});tri(V(k,h),V(k+1,h),[q[0],y+h,q[1]],up(col))}};u(-18.4,5.9,.3,.9,c(.8,.5,.2,1));u(-17.6,5.8,.3,.85,c(.42,.36,.3,1));u(-19.1,5.7,.28,.9,c(.5,.27,.18,1));{const M=telaio(UC(-21.8,6.1),UC(-20.4,6.1)),y=quota(...UC(-21,6));M.blocco(0,1.4,y+.3,y+.95,-.45,.4,c(.5,.75,.2,1));M.blocco(.2,1.2,y-.2,y+.3,-.3,.3,SC)}
+  chioma(5080,22657.2,1.15,1.7,[[-.25,1],[.35,1.02],[.8,.72],[1,.4],[1.01,.02]],c(.52,.57,.54,1),0)}
+ // recinto con il riparo degli animali
+ {const a=[5000.7,22656.4],b=[5008.2,22667.6],d=[5004.6,22670.2],e=[4997.2,22659.2],g=quota(...a)+.3,P=(q,h)=>[q[0],g+h,q[1]],SB=c(.36,.29,.24,1);piano(P(a,2.7),P(b,3.1),P(d,2.5),P(e,2.1),c(.6,.57,.53,4));for(const[q,v,k0,k1]of[[e,a,2,2.55],[b,d,2.95,2.4],[d,e,2.4,2]]){const M=telaio(q,v);M.piatto([[0,g-1],[M.l,g-1],[M.l,g+k1],[0,g+k0]],SB,0)}for(const f of[.01,.34,.67,.99]){const q=[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f];palo(q,2.7+.2*f+g-quota(...q)-.1,.09,A3)}
+  staccionata([[5042.6,22645.2],[5033.8,22644.3],[5023.5,22645.8],[4998,22650.3],[5000.7,22656.2]]);staccionata([[5023.5,22645.8],[5025.4,22659.8],[5038,22660.5]]);staccionata([[5008.2,22669],[5012,22668.4],[5020,22664.8],[5022.6,22663],[5028,22663],[5030.8,22666]])}
+ // palo della linea elettrica
+ palo([5057.6,22640.6],8.3,.12,c(.55,.52,.47,1));
+ // confine del giardino: muretto in blocchi con rete, pilastrino, graticcio di legno fino alla strada
+ {const L=[[5101.7,22632.9],[5103.4,22637.3],[5107.3,22639.7]];for(let k=1;k<3;k++){const M=telaio(L[k-1],L[k]),y0=quota(...L[k-1]),y1=quota(...L[k]),n=4;for(let i=0;i<n;i++){const u=M.l*i/n,y=y0+(y1-y0)*(i+.5)/n;M.blocco(u,u+M.l/n,y-1,y+.62,-.12,.12,BC);M.blocco(u,u+.05,y+.6,y+1.75,-.025,.025,VP);for(const h of[.9,1.3,1.7])M.r(u,y+h,u+M.l/n,y+h+.02,VP)}}
+  palo(L[2],1.75,.17,MA);palo(L[2],1.95,.1,BI);const M=telaio(L[2],[5111.6,22644.2]),n=16,y=k=>quota(...L[2])*(1-k/n)+quota(5111.6,22644.2)*k/n;for(let k=0;k<n;k++){const u=M.l*k/n,v=M.l*(k+1)/n;for(const[f,q]of[[.1,1],[1,.1]])q4(M.P(u,y(k)+f),M.P(v,y(k+1)+q),M.P(v,y(k+1)+q+.09),M.P(u,y(k)+f+.09),{c:c(.6,.47,.33,1)})}palo([5111.6,22644.2],1.5,.14,A3)}
  // cortile in porfido, muretto con copertina di mattoni, siepe variegata
  {const n=6,m=5,S=k=>-4+k*9.6/n,Z=k=>.02+k*8/m,y=(s,t)=>quota(...UC(s,t))-G+.12,v=(s,t)=>p(s,t,y(s,t));for(let i=0;i<n;i++)for(let j=0;j<m;j++)q4(v(S(i),Z(j)),v(S(i+1),Z(j)),v(S(i+1),Z(j+1)),v(S(i),Z(j+1)),up(PO));
   const M=telaio(UC(6.5,8.4),UC(5.6,3.2)),e=[y(6.5,8.4),y(5.6,3.2)].map(h=>G+h),qm=(o0,o1,a,b,col,su)=>q4(M.P(0,e[0]+a,o0),M.P(M.l,e[1]+a,o0),M.P(M.l,e[1]+b,o1),M.P(0,e[0]+b,o1),su?up(col):{c:col});
   for(const o of[-.16,.16])qm(o,o,-1,.85,CE);for(const o of[-.22,.22])qm(o,o,.85,.97,MA);qm(-.22,.22,.97,.97,MA,1);{const a=[-.22,-.22,.22,.22].map((o,k)=>M.P(0,e[0]+(k%3?.97:-1),o));q4(...a,{c:CE})}
   for(let k=0;k<12;k++)chioma(...UC(6.7+k*.72,4.2+.15*Math.sin(k*2.4)),1.55+.2*Math.sin(k*1.7),.62,SF,k%4==1?VP:SI,0)}
- // retro: finestre indicative
- for(const u of[2.6,6.1,9.6])for(const[h0,h1]of[[1,2.2],[3.6,4.9],[5.7,6.5]]){N.r(u-.44,G+h0,u+.44,G+h1,GR,.05);N.r(u-.015,G+h0,u+.015,G+h1,SC,.07)}
+ // retro verso il prato: persiane, inferriate e corpo basso addossato
+ {const f=(u,h0,h1,w=.44)=>{N.r(u-w-.1,G+h1,u+w+.1,G+h1+.09,LE,.05);N.blocco(u-w-.1,u+w+.1,G+h0-.12,G+h0,0,.12,BI);N.r(u-w,G+h0,u+w,G+h1,GR,.05);N.r(u-.015,G+h0,u+.015,G+h1,SC,.07);for(let h=h0+.12;h<h1-.1;h+=.16)N.r(u-w+.06,G+h,u+w-.06,G+h+.03,c(.28,.33,.4,1),.065)},
+   a=(u,h0,h1,l)=>{N.r(u-.46,G+h0,u+.46,G+h1,FI,.05);for(let k=0;k<5;k++)N.r(u-.36+k*.17,G+h0,u-.335+k*.17,G+h1,SC,.08);for(let h=h0+.3;h<h1;h+=.4)N.r(u-.46,G+h,u+.46,G+h+.025,SC,.08);for(const q of l)N.r(u+q*.7-.22,G+h0-.03,u+q*.7+.22,G+h1+.03,GR,.09);N.blocco(u-.58,u+.58,G+h0-.12,G+h0,0,.12,BI)};
+  f(9.4,5.75,6.65);f(9.4,3.4,5.35);f(6.1,5.1,6.95);f(2.4,5.85,6.75);f(2.4,3.75,5.45);a(9.6,.3,1.95,[-1,1]);a(6.3,1.95,3.65,[1]);N.r(0,B,W,G-.35,BI,.03);
+  const e=-D-1.7;lato(-.2,e,5.4,e,2.75,CN);for(const x of[-.2,5.4]){const M=x<0?telaio(UC(x,-D),UC(x,e)):telaio(UC(x,e),UC(x,-D));M.piatto(x<0?[[0,B],[M.l,B],[M.l,G+2.75],[0,G+3.3]]:[[0,B],[M.l,B],[M.l,G+3.3],[0,G+2.75]],CN,0);if(x>0)M.r(.6,G+.9,1.1,G+1.7,FI,.04)}piano(p(-.45,e-.35,2.62),p(5.7,e-.35,2.62),p(5.7,-D,3.42),p(-.45,-D,3.42),CO);
+  // finestra del rustico a est e pozzetto nel prato
+  const L=telaio(UC(W,-4.8),UC(15.2,-4.8));L.r(1.1,G+1.2,2.1,G+2.75,CE,.04);L.r(1.2,G+1.3,2,G+2.65,FI,.07);const Z=telaio([5092.6,22627.4],[5093.7,22627.2]),y=quota(5093,22627.4);Z.blocco(0,1.1,y-.3,y+.45,-.5,.5,CE);Z.blocco(.5,.6,y+.4,y+1.9,-.05,.05,LE)}
  vicinato(arnesi(tri),chioma);
  // abete all'imbocco della strada e alberi attorno alle case
- const V1=c(.27,.4,.17,1),V2=c(.36,.47,.2,1),V3=c(.13,.23,.15,1);chioma(5110,22645.6,14,2.9,AB,V3);for(const[x,z,h,r]of[[5093.5,22650,5.5,2],[5100.5,22646,6.5,2.3],[5105,22646.5,5,1.8],[5116,22610,9,3.4],[5119,22619.5,3.5,1.3],[5141,22617,9,3.6],[5144,22624,10,3.8],[5147,22640,9,3.6],[5142,22651,7,2.8]])chioma(x,z,h,r,TO,z%3<1?V2:V1);chioma(5123.8,22653.6,9,4.2,TO,V2);chioma(5115,22653.5,5,2,TO,c(.36,.2,.22,1))
+ const V1=c(.27,.4,.17,1),V2=c(.36,.47,.2,1),V3=c(.13,.23,.15,1);chioma(5110,22645.6,15.5,3.4,[[.09,1],[.25,.62],[.23,.86],[.42,.48],[.4,.7],[.58,.33],[.56,.54],[.74,.2],[.72,.36],[.88,.08],[.86,.2],[1,.01]],V3);chioma(...UC(-3.3,5.2),4.2,.95,TO,V1);for(const[x,z,h,r]of[[5105,22647.2,2.6,1.4],[5112,22606,8,3],[5145,22612,8,3],[5151,22625,9,3.4],[5154,22640,8,3.2],[5142,22651,7,2.8]])chioma(x,z,h,r,TO,z%3<1?V2:V1);chioma(5111.4,22658.6,3,1.4,SF,V1,0);chioma(5089.5,22653.5,1.3,1.1,SF,V1,0);
+ // ramo: listello a sezione triangolare fra due punti
+ const ramo=(A,B,r0,r1,col)=>{const V=(P,r,k)=>[P[0]+r*Math.cos(k*2.0944),P[1],P[2]+r*Math.sin(k*2.0944)];for(let k=0;k<3;k++)q4(V(A,r0,k),V(A,r0,k+1),V(B,r1,k+1),V(B,r1,k),{c:col})};
+ // betulla: due fusti bianchi e chioma leggera
+ {const x=5100.8,z=22644.8,y=quota(x,z),W1=c(.93,.92,.88,1);for(const[dx,dz,h,k]of[[.5,.3,11.5,.17],[-.9,-.4,10,.13]]){ramo([x,y-.3,z],[x+dx*.4,y+h*.35,z+dz*.4],k*1.3,k,W1);ramo([x+dx*.4,y+h*.35,z+dz*.4],[x+dx,y+h,z+dz],k,.03,W1);for(let j=1;j<7;j++){const f=.3+j*.09,g=j*2.4+dx*3,q=[x+dx*f,y+h*f,z+dz*f],l=1.5*(1.15-f);ramo(q,[q[0]+l*Math.cos(g),q[1]+l*1.1,q[2]+l*Math.sin(g)],.05,.015,c(.55,.42,.36,1))}for(const f of[.12,.2,.27])ramo([x+dx*f,y+h*f,z+dz*f],[x+dx*f,y+h*f+.12,z+dz*f],k*1.32,k*1.32,SC);for(let j=0;j<62;j++){const f=.38+.6*((j*.618)%1),g=j*2.39996,l=.25+1.35*(1.15-f)*((j*.37)%1+.35),q=[x+dx*f+l*Math.cos(g),y+h*f+l*.9,z+dz*f+l*Math.sin(g)];ramo([x+dx*f,y+h*f,z+dz*f],q,.022,.012,c(.5,.38,.33,1));ramo(q,[q[0]+.25*Math.cos(g),q[1]-1.1-.5*((j*.71)%1),q[2]+.25*Math.sin(g)],.05,.012,j%3?c(.55,.42,.3,1):c(.66,.6,.3,1))}}}
+ // albero spoglio davanti alla facciata
+ {const x=5092.5,z=22651,y=quota(x,z),K=c(.34,.28,.23,1),R=(A,g,e,l,r,n)=>{const B=[A[0]+l*Math.cos(e)*Math.cos(g),A[1]+l*Math.sin(e),A[2]+l*Math.cos(e)*Math.sin(g)];ramo(A,B,r,r*.6,K);if(n)for(let k=0;k<3;k++)R(B,g+k*2.1+n,e*.55+.35*Math.sin(k*2+n)+.15,l*.68,r*.55,n-1)};R([x,y-.3,z],.6,1.45,2.6,.2,4)}
+ // palma con foglie a ventaglio
+ {const x=5096.6,z=22645.2,y=quota(x,z);ramo([x,y-.3,z],[x,y+3,z],.2,.24,c(.36,.27,.2,1));for(let k=0;k<20;k++){const g=k*2.39996,e=.95-k*.085,l=1.15,C=[x+l*Math.cos(g)*Math.cos(e),y+3+l*Math.sin(e),z+l*Math.sin(g)*Math.cos(e)],v=c(.3+.06*(k%3),.42+.05*(k%2),.18,1);ramo([x,y+2.95,z],C,.03,.02,v);for(let j=-3;j<=3;j++){const a=g+j*.36,b=e-Math.abs(j)*.1-.35,R=.85,T=[C[0]+R*Math.cos(a)*Math.cos(b),C[1]+R*Math.sin(b),C[2]+R*Math.sin(a)*Math.cos(b)],n=[-Math.sin(a)*.09,0,Math.cos(a)*.09],M=[(C[0]+T[0])/2,(C[1]+T[1])/2+.05,(C[2]+T[2])/2];tri(C,[M[0]+n[0],M[1],M[2]+n[2]],T,up(v));tri(C,T,[M[0]-n[0],M[1],M[2]-n[2]],up(v))}}}
+ // salice capitozzato: tronco tozzo e vetrici dritte
+ {const x=5123.8,z=22654.3,y=quota(x,z),TR=c(.31,.25,.2,1);chioma(x,z,1,1,[[-.5,.75],[.6,.62],[1.8,.6],[2.6,1.05],[3.1,.95],[3.5,.05]],TR,0);for(let k=0;k<110;k++){const g=k*2.39996,f=Math.sqrt((k+.5)/110),e=1.5-f*.95,l=4.6+1.3*Math.sin(k*7.3),q=[x+.85*f*Math.cos(g),y+2.9,z+.85*f*Math.sin(g)];ramo(q,[q[0]+l*Math.cos(e)*Math.cos(g),q[1]+l*Math.sin(e),q[2]+l*Math.cos(e)*Math.sin(g)],.045,.012,k%3?c(.52,.42,.26,1):c(.6,.5,.28,1))}}
+ // forno del pane: fianchi gialli, fronte in pietra e mattoni, tetto in coppi con comignolo
+ {const w=2,X=.34,Z=.94,o=[5115.2,22655.3],a=[o[0]-X*w/2,o[1]-Z*w/2],b=[o[0]+X*w/2,o[1]+Z*w/2],M=telaio(a,b),y=quota(...o),GL=c(.95,.8,.45,1),D=-2.1,h=2.35,q=.95,V=(u,h,k)=>M.P(u,y+h,k);
+  M.blocco(0,w,y-.6,y+h,D,0,GL);M.r(0,y+.95,w,y+h,c(.74,.6,.46,3),.03);for(const u of[0,w-.2])M.r(u,y-.6,u+.2,y+h,MA,.05);M.blocco(.35,1.65,y+.95,y+1.05,0,.2,CE);M.r(.5,y,1.5,y+.85,c(.4,.25,.16,1),.05);
+  const arco=(R,col,k)=>{const L=[];for(let j=0;j<=8;j++)L.push([w/2+R*Math.cos(j/8*Math.PI),y+1.06+R*1.05*Math.sin(j/8*Math.PI)]);M.piatto(L,col,k)};arco(.52,MA,.05);arco(.36,SC,.07);
+  for(const u of[0,w])tri(V(u,h,0),V(u,h,D),V(u,h+.62,D/2),{c:GL});const RT=c(.5,.34,.29,4);piano(V(-.35,h-.12,.7),V(w+.35,h-.12,.7),V(w+.35,h+.72,D/2),V(-.35,h+.72,D/2),RT);piano(V(-.35,h-.12,D-.4),V(w+.35,h-.12,D-.4),V(w+.35,h+.72,D/2),V(-.35,h+.72,D/2),RT);
+  M.blocco(w/2-.3,w/2+.3,y+h+.3,y+h+1.35,D/2-.3,D/2+.3,MA);M.blocco(w/2-.4,w/2+.4,y+h+1.35,y+h+1.45,D/2-.4,D/2+.4,MA);M.blocco(w/2-.3,w/2+.3,y+h+1.6,y+h+1.7,D/2-.3,D/2+.3,RT);M.blocco(w/2-.2,w/2+.2,y+h+1.45,y+h+1.6,D/2-.2,D/2+.2,SC);
+  const n=8,P=k=>{const g=k/n*6.28319,x=o[0]+1.2+2.6*Math.cos(g),z=o[1]-.6+2.2*Math.sin(g);return[x,quota(x,z)+.08,z]};for(let k=0;k<n;k++)tri(P(k),P(k+1),[o[0]+1.2,quota(o[0]+1.2,o[1]-.6)+.08,o[1]-.6],up(c(.55,.5,.46,5)))}
+ // cancelletto del giardino fra due pilastri e palo vicino al barbecue
+ {const a=[5107.3,22639.7],b=[5106.2,22639],M=telaio(b,a),y=quota(...a);palo(b,1.75,.17,MA);palo(b,1.95,.1,BI);for(let u=.2;u<M.l-.15;u+=.13)M.blocco(u,u+.02,y+.1,y+1.35,-.01,.01,A2);for(const h of[.15,1.2])M.blocco(.15,M.l-.15,y+h,y+h+.04,-.015,.015,A2)}palo([5106.6,22630],7.5,.12,c(.55,.52,.47,1))
 }
 // casa in sasso, terrazza rossa, fabbricato in sasso e tettoia a pilastri; a = metri lungo il fronte verso est, b = metri verso la strada
 function vicinato(A,chioma){
  const{c,MA,SC,FI,FE,q4,giu,telaio}=A,Q=(a,b)=>[5116.44+.896*a+.444*b,22637.37-.444*a+.896*b],G=quota(...Q(8,1)),p=(a,b,h)=>{const q=Q(a,b);return[q[0],G+h,q[1]]},up=col=>({c:col,up:1});
- const PS=c(.8,.72,.57,3),BI=c(1.05,1.03,.97,1),CO=c(.66,.45,.36,4),CR=c(.78,.42,.28,4),RO=c(.8,.38,.31,1),CE=c(.68,.67,.64,1),GF=c(.7,.67,.61,4),LE=c(.26,.17,.13,1),VE=c(.12,.2,.17,1),BL=c(.12,.25,.6,1),W=11.2,m=5.9;
+ const PS=c(.8,.72,.57,3),BI=c(1.05,1.03,.97,1),CO=c(.66,.45,.36,4),CR=c(.78,.42,.28,4),RO=c(.8,.38,.31,1),CE=c(.68,.67,.64,1),GF=c(.7,.67,.61,4),LE=c(.26,.17,.13,1),VE=c(.12,.2,.17,1),BL=c(.12,.25,.6,1),GD0=c(.3,.31,.32,1),W=11.2,m=5.9;
  const muro=(P,R,h,col,y0)=>{const M=telaio(P,R);M.r(0,y0??giu(P,R),M.l,h,col);return M},trap=(M,x0,x1,y0,h0,h1,col,o=0)=>M.piatto([[x0,y0],[x1,y0],[x1,h1],[x0,h0]],col,o);
  // falda con spessore: due punti di gronda e due di colmo, come [x,y,z]
  const falda=(a,b,d,e,col,sotto=LE)=>{const g=(q,k)=>[q[0],q[1]-k,q[2]];q4(a,b,d,e,up(col));q4(g(a,.14),g(b,.14),g(d,.14),g(e,.14),{c:sotto});for(const[u,v]of[[a,b],[b,d],[d,e],[e,a]])q4(g(u,.2),g(v,.2),v,u,{c:LE})};
  // casa in sasso: a ovest il corpo alto, a est quello che scende, con il colmo sfalsato
- {const he=6.7,hr=8.3,hl=7.1,hb=5,d1=-5.8,d2=-9.3,F=telaio(Q(W,0),Q(0,0)),x=a=>W-a,B=G-2.5,r=(a0,a1,h0,h1,col,o=.05)=>F.r(x(a1),G+h0,x(a0),G+h1,col,o);
+ {const he=6.4,hr=7.8,hl=6.5,hb=4.7,d1=-5.8,d2=-9.3,F=telaio(Q(W,0),Q(0,0)),x=a=>W-a,B=G-2.5,r=(a0,a1,h0,h1,col,o=.05)=>F.r(x(a1),G+h0,x(a0),G+h1,col,o);
   trap(F,x(m),x(0),B,G+hr,G+he,PS);trap(F,x(W),x(m),B,G+hb,G+hl,PS);
   F.r(x(W),G+hb-.7,x(0),G+hb,PS,.01,{y:G+hb,se:.2});
-  const O=muro(Q(0,0),Q(0,d1),G+he,BI),E=muro(Q(W,d2),Q(W,0),G+hb,PS);{const M=telaio(Q(0,d1),Q(m,d1));trap(M,0,m,B,G+he,G+hr,PS)}{const M=telaio(Q(m,d2),Q(W,d2));trap(M,0,W-m,B,G+hl,G+hb,PS)}{const M=telaio(Q(m,d1),Q(m,d2));M.r(0,B,M.l,G+hl,PS)}{const M=telaio(Q(m,d1),Q(m,0));for(const o of[0])M.r(0,G+hl-.3,M.l,G+hr,PS,o)}
+  const O=muro(Q(0,0),Q(0,d1),G+he,BI),E=muro(Q(W,d2),Q(W,0),G+hb,PS);{const M=telaio(Q(0,d1),Q(m,d1));trap(M,0,m,B,G+he,G+hr,PS)}{const M=telaio(Q(m,d2),Q(W,d2));trap(M,0,W-m,B,G+hl,G+hb,c(.66,.64,.59,1));
+   // retro della casa: intonaco grigio sopra, più chiaro e scrostato sotto, spigolo in sasso
+   M.r(0,B,W-m,G+1.6,c(.83,.82,.8,1),.03);M.r(.03,B,.75,G+4,PS,.06);M.r(2.7,G-.8,4.5,G+1.1,PS,.05);for(const u of[1.8,3.7]){M.r(u-.42,G+2.55,u+.42,G+4,VE,.07);M.r(u-.015,G+2.55,u+.015,G+4,SC,.09);for(let h=2.65;h<3.95;h+=.14)M.r(u-.36,G+h,u+.36,G+h+.03,c(.2,.34,.31,1),.085)}M.r(1.05,B,1.95,G+1.05,CE,.05);M.r(1.13,B,1.87,G+.98,LE,.07);M.r(1.15,B,1.85,G-.35,BI,.09)}{const M=telaio(Q(m,d1),Q(m,d2));M.r(0,B,M.l,G+hl,PS)}{const M=telaio(Q(m,d1),Q(m,0));for(const o of[0])M.r(0,G+hl-.3,M.l,G+hr,PS,o)}
   falda(p(-.5,d1-.4,he-.1),p(-.5,.45,he-.1),p(m+.35,.45,hr+.15),p(m+.35,d1-.4,hr+.15),CO);falda(p(W+.6,d2-.4,hb-.15),p(W+.6,.9,hb-.15),p(m,.9,hl+.1),p(m,d2-.4,hl+.1),CO);
   const fin=(a,h0,h1,w=.45)=>{r(a-w-.12,a+w+.12,h0-.12,h1+.12,CE,.04);r(a-w,a+w,h0,h1,FI,.07)};
   fin(1.5,3.2,4.4,.5);r(.35,.95,3.15,4.45,VE,.09);fin(1.5,5.25,5.9);fin(5.1,5.1,5.6,.4);fin(5.1,3.5,4.2,.4);r(4.7,5.5,3.5,4.2,c(.2,.5,.5,1),.09);fin(1.6,.35,1,.45);
   // porta al piano rialzato, balcone in ferro e scala
   r(7.05,8.35,2.4,4.7,BI,.03);r(7.25,8.15,2.4,4.5,LE,.06);r(7.62,8.05,2.55,4.4,FI,.08);r(7.5,7.75,5.15,5.55,SC,.05);fin(10.1,3.2,4.1,.33);
   const bo=(a0,a1,b0,b1,h0,h1,col)=>F.blocco(x(a1),x(a0),G+h0,G+h1,b0,b1,col);bo(6.7,9.7,0,1.5,2.22,2.4,CE);r(7,8.1,-.6,2.1,SC,.06);bo(8.3,9.7,0,1.4,-1.5,2.22,CE);
-  for(const h of[2.5,3.3]){bo(6.7,9.7,1.44,1.48,h,h+.04,VE);bo(6.7,6.74,0,1.48,h,h+.04,VE)}for(let a=6.72;a<9.7;a+=.15)bo(a-.012,a+.012,1.45,1.475,2.4,3.3,VE);for(let b=.1;b<1.4;b+=.15)bo(6.71,6.735,b-.012,b+.012,2.4,3.3,VE);for(const a of[7.4,8.3,9.2]){bo(a-.33,a+.33,1.5,1.72,2.95,3.12,MA);bo(a-.28,a+.28,1.52,1.7,3.12,3.26,c(.55,.2,.2,1))}
+  for(const h of[2.5,3.3]){bo(6.7,9.7,1.44,1.48,h,h+.04,VE);bo(6.7,6.74,0,1.48,h,h+.04,VE)}for(let a=6.72;a<9.7;a+=.15)bo(a-.012,a+.012,1.45,1.475,2.4,3.3,VE);for(let b=.1;b<1.4;b+=.15)bo(6.71,6.735,b-.012,b+.012,2.4,3.3,VE);
   const n=11;for(let k=0;k<n;k++){const a=9.7+k*.25,h=2.3*(1-(k+.5)/n);bo(a,a+.25,.1,1.4,-1.5,h,CE);bo(a+.1,a+.125,1.36,1.385,h,h+.9,VE)}{const u=F.P(x(9.7),G+3.3,1.37),v=F.P(x(9.7+n*.25),G+.95,1.37),k=q=>[q[0],q[1]+.05,q[2]];q4(u,v,k(v),k(u),{c:VE})}
-  for(const u of[1.6,4.2])for(const h of[2.6,4.9]){O.r(u-.4,G+h,u+.4,G+h+1.1,FI,.05)}for(const u of[2.5,6])E.r(u-.4,G+2.8,u+.4,G+3.9,FI,.05);
+  for(const[u,h0,h1,w]of[[2.7,2.7,3.95,.36],[2.8,.25,1.2,.3],[8.4,2.8,3.9,.3]]){E.r(u-w-.1,G+h1,u+w+.1,G+h1+.12,CE,.04);E.r(u-w,G+h0,u+w,G+h1,FI,.05);for(const q of[-.15,0,.15])E.r(u+q-.012,G+h0,u+q+.012,G+h1,SC,.07)}E.r(.55,G-1.5,1.35,G+1.35,CE,.04);E.r(.63,G-1.5,1.27,G+1.27,LE,.06);
+  // rampa con ringhiera dal prato al balcone, lampione in facciata, siepe rossiccia
+  {const n=6;for(let k=0;k<n;k++){const a=2.6+k*.68,h=.35+k*.33;bo(a,a+.69,.1,1.3,-1.5,h,PS);bo(a,a+.69,1.28,1.31,h+.85,h+.89,VE);for(let u=.05;u<.68;u+=.22)bo(a+u,a+u+.02,1.28,1.3,h,h+.87,VE)}}
+  r(6.02,6.1,6.6,8.3,GD0,.12);for(let k=0;k<6;k++){const o=.1+k*.28,h=8.2+.42*Math.sin(k/5*1.5);F.blocco(x(6.1),x(6.02),G+h,G+h+.13,o,o+.3,GD0)}F.blocco(x(6.25),x(5.87),G+8.55,G+8.66,1.55,2.2,GD0);
+  for(const[a,b,k]of[[1.3,3.7,1.35],[2.7,3.8,1.5],[4,3.6,1.45]])chioma(...Q(a,b),1.75,k,[[-.2,.9],[.4,1],[.8,.8],[1,.4],[1.02,.02]],c(.5,.36,.24,1),0);
   bo(7.4,8,-1.7,-1.1,5.6,8,MA);bo(7.3,8.1,-1.8,-1,8,8.12,CO)}
- // terrazza rossa, in parte coperta da un tetto su pilastrini
- {const h=3.2,P=[Q(-4.8,-4.9),Q(-4.8,-9.2),Q(m,-9.2),Q(m,-5.8),Q(0,-5.8),Q(0,-4.9)];for(let k=0;k<3;k++)muro(P[k],P[k+1],G+h,RO);muro(P[5],P[0],G+h,RO);q4(p(-4.8,-4.9,h-.75),p(0,-4.9,h-.75),p(0,-9.2,h-.75),p(-4.8,-9.2,h-.75),up(CE));q4(p(0,-5.8,h-.75),p(m,-5.8,h-.75),p(m,-9.2,h-.75),p(0,-9.2,h-.75),up(CE));
-  for(const[a,b]of[[P[5],P[0]],[P[0],P[1]],[P[1],P[2]]]){const M=telaio(a,b);M.blocco(0,M.l,G+h-.75,G+h,-.3,0,RO);M.blocco(-.04,M.l+.04,G+h,G+h+.08,-.34,.05,CE)}
-  for(const[a,b]of[[.3,-9],[4.4,-9],[.3,-6.2],[4.4,-6.2]]){const M=telaio(Q(a-.12,b),Q(a+.12,b));M.blocco(0,.24,G+h-.75,G+(a<1?5.5:6.4),-.12,.12,BI)}falda(p(-.2,-9.9,5.5),p(-.2,-5.95,5.5),p(5,-5.95,6.5),p(5,-9.9,6.5),CR)}
+ // casa rossa con terrazza: piano terra intonacato, parapetto, ringhiera bianca, tettoia di legno sulla parte verso la casa
+ {const f=1.65,h=2.8,b0=-9.2,b1=-5.8,P=[Q(-4.8,-4.9),Q(-4.8,b0),Q(m,b0),Q(0,b1),Q(0,-4.9)],WO=c(.43,.26,.16,1),GD=c(.2,.17,.17,1);
+  muro(P[0],P[1],G+h,RO);muro(P[4],P[0],G+h,RO);const N=telaio(P[1],P[2]),u=a=>a+4.8;N.r(0,G-3,u(3.5),G+h,RO);N.r(u(3.5),G-3,N.l,G+f,RO);
+  q4(p(-4.8,-4.9,f),p(0,-4.9,f),p(0,b0,f),p(-4.8,b0,f),up(CE));q4(p(0,b1,f),p(m,b1,f),p(m,b0,f),p(0,b0,f),up(CE));
+  for(const[a,b,l]of[[P[4],P[0]],[P[0],P[1]],[P[1],P[2],u(3.5)]]){const M=telaio(a,b);M.blocco(0,l||M.l,G+f,G+h,-.25,0,RO);M.blocco(-.04,(l||M.l)+.04,G+h,G+h+.07,-.3,.05,GD)}
+  // gronda lunga, tettuccio sopra la porta, pluviali, macchie scure
+  N.blocco(0,N.l,G+f-.1,G+f+.04,0,.32,GD);q4(N.P(u(1.6),G+f,0),N.P(N.l+.4,G+f,0),N.P(N.l+.4,G+f-.18,.75),N.P(u(1.6),G+f-.18,.75),{c:GD,up:1});N.r(0,G+f-.35,u(1.8),G+f-.1,c(.7,.68,.64,1),.02);for(const a of[3.1,-4.3])N.blocco(u(a)-.05,u(a)+.05,G-1.5,G+f-.1,.03,.13,GD);N.r(u(-3.4),G-.9,u(-2.9),G+f-.4,c(.45,.24,.2,1),.015);
+  N.r(u(3.35),G-1.6,u(4.4),G+1.2,GD,.04);for(const[a,k0,k1,w]of[[3.63,-1.6,-.05,BI],[4.13,-1.6,-.05,BI],[4.13,.02,1.12,CE],[3.63,.02,1.12,FI]])N.r(u(a)-.22,G+k0,u(a)+.22,G+k1,w,.07);
+  for(const[a,w,k]of[[2.05,.24,.05],[0,.34,0]]){N.r(u(a)-w-.1,G+k-.1,u(a)+w+.1,G+1.25,WO,.05);N.r(u(a)-w,G+k,u(a)+w,G+1.15,FI,.08);N.blocco(u(a)-w-.2,u(a)+w+.2,G+k-.16,G+k-.1,0,.16,CE)}
+  for(const k of[.12,1.02])N.blocco(u(3.5),N.l,G+f+k,G+f+k+.05,-.1,-.05,BI);for(let a=3.6;a<m;a+=.16)N.blocco(u(a)-.014,u(a)+.014,G+f+.12,G+f+1.05,-.09,-.06,BI);
+  for(const a of[5.7,3.4,.6])for(const b of[b0+.15,b1-.15]){const M=telaio(Q(a-.11,b),Q(a+.11,b));M.blocco(0,.22,G+f,G+(b<-7?4.3:4.95),-.11,.11,WO)}falda(p(0,b0-.7,4.2),p(m+.2,b0-.7,4.2),p(m+.2,b1+.1,5.1),p(0,b1+.1,5.1),CR,WO);
+  for(let a=.4;a<m;a+=.75)q4(p(a,b0-.6,4),p(a,b1,4.86),p(a,b1,4.72),p(a,b0-.6,3.86),{c:WO});}
+ // barbecue in mattoni a due archi, con tettuccio in coppi e comignolo
+ {const M=telaio(Q(-7.7,-7.2),Q(-5.9,-7.2)),y=quota(...Q(-6.8,-7.8)),l=M.l,arco=(h0,hi,w,col,o)=>{const L=[[l/2-w,h0],[l/2+w,h0]];for(let k=0;k<=8;k++)L.push([l/2+w*Math.cos(k/8*Math.PI),hi+w*.9*Math.sin(k/8*Math.PI)]);M.piatto(L,col,o)};M.blocco(0,l,y-.5,y+1.1,-1.2,0,MA);M.blocco(-.1,l+.1,y+1.1,y+1.22,-1.28,.14,c(.72,.42,.3,1));M.blocco(.04,l-.04,y+1.22,y+2.25,-1.15,-.04,c(.76,.55,.43,3));M.piatto([[.04,y+2.25],[l-.04,y+2.25],[l/2,y+2.75]],MA,-.04);M.piatto([[.04,y+2.25],[l-.04,y+2.25],[l/2,y+2.75]],MA,-1.15);
+  arco(y+1.22,y+1.75,.72,c(.7,.4,.28,1),.01);arco(y+1.24,y+1.72,.56,SC,.03);arco(y,y+.55,.42,c(.7,.4,.28,1),.02);arco(y,y+.52,.3,SC,.04);
+  for(const e of[0,1]){const x=e?l+.35:-.35;falda(M.P(x,y+2.15,.35),M.P(x,y+2.15,-1.45),M.P(l/2,y+2.85,-1.45),M.P(l/2,y+2.85,.35),CO)}M.blocco(l/2-.26,l/2+.26,y+2.5,y+3.2,-.85,-.35,MA);M.blocco(l/2-.36,l/2+.36,y+3.2,y+3.3,-.95,-.25,CO)}
+ // muro a ovest della casa in sasso: intonaco bianco scrostato; bussola di legno e vetro nell'angolo con la casa rossa
+ {const O=telaio(Q(0,0),Q(0,-5.8)),SA=c(.66,.61,.5,3);O.r(0,G-2.5,O.l,G+.55,SA,.02);for(const[u,h,w,k]of[[1.1,1.1,.75,.62],[2.5,1.35,.8,.55],[1.9,2.45,.55,.4],[3,3.45,.65,.3],[3.4,4.75,.4,.15],[.5,3.6,.3,.5]])O.piatto([0,1,2,3,4,5,6].map(j=>{const g=j/7*6.28319,q=.8+.25*Math.sin(j*2.6+u*5);return[u+w*q*Math.cos(g),G+h+k*q*Math.sin(g)]}),SA,.025);
+  for(const[u,w]of[[4.3,.4],[1.5,.5]]){O.r(u-w-.12,G+5,u+w+.12,G+5.12,CE,.05);O.r(u-w,G+5.12,u+w,G+5.6,FI,.05);for(const q of[-.33,0,.33])O.r(u+q*w*1.4-.015,G+5.12,u+q*w*1.4+.015,G+5.6,SC,.07)}O.r(3.88,G+3,4.72,G+4.25,VE,.06);for(let h=3.08;h<4.2;h+=.13)O.r(3.94,G+h,4.66,G+h+.03,c(.2,.34,.31,1),.075);O.blocco(3.8,4.8,G+2.9,G+3,0,.12,BI);
+  const WL=c(.6,.33,.15,1),y=G-.05,D=telaio(Q(0,-3.3),Q(-2.3,-3.3)),W2=telaio(Q(-2.3,-4.9),Q(-2.3,-3.3));for(const M of[D,W2]){M.r(0,y-2,M.l,y+2.45,WL,0);M.r(.14,y+.08,M.l-.14,y+2.25,FI,.03);M.r(M.l/2-.03,y+.08,M.l/2+.03,y+2.25,WL,.05)}falda(p(-2.6,-3,2.4),p(.05,-3,2.4),p(.05,-4.9,2.9),p(-2.6,-4.9,2.9),CO);
+  const V=telaio(Q(-4.8,-4.9),Q(-4.8,-9.2));V.r(1.6,G+.5,2.7,G+2,CE,.04);V.r(1.65,G+.55,2.65,G+1.95,c(.82,.81,.74,1),.06);V.r(2.14,G+.55,2.16,G+1.95,SC,.08);for(const h of[.75,1.75])for(const u of[1.65,2.35])V.r(u,G+h,u+.3,G+h+.05,SC,.08)}
  // due edifici rettangolari: angoli a, b sul fronte e d, e dietro; colmo alla frazione f
  const L=(a,b,f)=>[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f],P3=(q,y)=>[q[0],y,q[1]],via=(q,o,d)=>{const l=Math.hypot(q[0]-o[0],q[1]-o[1]);return[q[0]+(q[0]-o[0])/l*d,q[1]+(q[1]-o[1])/l*d]};
+ const sp=M=>({l:M.l,P:(u,h,o)=>M.P(M.l-u,h,o),r:(a,h0,b,h1,...k)=>M.r(M.l-b,h0,M.l-a,h1,...k),blocco:(a,b,...k)=>M.blocco(M.l-b,M.l-a,...k),piatto:(L,...k)=>M.piatto(L.map(q=>[M.l-q[0],q[1]]),...k)});
  const tetto=(a,b,d,e,f,h,hc,h2,c1,c2)=>{const r0=L(a,e,f),r1=L(b,d,f),R0=via(r0,r1,.35),R1=via(r1,r0,.35),x=(q,s,l)=>via(via(q,s,.4),l,.35);falda(P3(x(a,e,b),h),P3(x(b,d,a),h),P3(R1,hc),P3(R0,hc),c1);falda(P3(x(e,a,d),h2),P3(x(d,b,e),h2),P3(R1,hc),P3(R0,hc),c2)};
  // fabbricato in sasso a nord-est, tetto rifatto
- {const a=[5121.1,22618.8],b=[5129.8,22629.3],d=[5134.9,22625.2],e=[5126.2,22614.7],g=quota(...L(a,b,.6)),h=g+3.7,k=g+5.1;const M=muro(a,b,h,PS);muro(d,e,h,PS);for(const[x,y]of[[b,d],[e,a]]){const T=muro(x,y,h,PS);T.piatto([[0,h],[T.l,h],[T.l/2,k]],PS,0);if(x==b){T.r(T.l/2-.5,g-.3,T.l/2+.5,g+2.1,LE,.05)}}
-  const u=M.l;M.r(u-3.9,g+.9,u-2.5,g+2.5,BI,.04);M.r(u-3.6,g+1.1,u-2.8,g+2.3,BL,.08);for(const v of[2.5,6]){M.r(v-.6,g+.9,v+.6,g+2.3,BI,.04);M.r(v-.45,g+1,v+.45,g+2.2,FI,.07)}tetto(a,b,d,e,.5,h-.1,k+.1,h-.1,CR,c(.86,.54,.38,4));const K=telaio([5124.2,22622.4],[5125,22622.4]);K.blocco(0,.6,h,k+.7,-.3,.3,CE)}
+ {const a=[5121.1,22618.8],b=[5129.8,22629.3],d=[5134.9,22625.2],e=[5126.2,22614.7],g=quota(...L(a,b,.6)),h=g+3.7,k=g+5.1;const M=sp(muro(b,a,h,PS));for(const[x,y]of[[b,d],[e,a]]){const T=sp(muro(y,x,h,PS));T.piatto([[0,h],[T.l,h],[T.l/2,k]],PS,0);if(x==e){T.r(.1,g-.6,T.l-.1,h,BI,.04);T.piatto([[.1,h],[T.l-.1,h],[T.l/2,k-.1]],BI,.04)}T.r(.02,h-.12,T.l-.02,h+.04,SC,x==b?.12:.1);if(x==b){for(const[u,w,k0,k1]of[[2.5,.27,-.5,.35],[4.3,.36,-.9,.75]]){T.r(u-w-.12,g+k1,u+w+.25,g+k1+.13,c(.62,.55,.45,1),.05);T.r(u-w,g+k0,u+w,g+k1,LE,.05)}T.r(T.l/2-.15,k-1,T.l/2+.15,k-.75,FI,.03)}else{T.r(T.l/2-.2,h+.35,T.l/2+.2,h+.85,FI,.07);T.r(3.9,g-.2,5,g+.85,CE,.06);T.r(4,g-.1,4.9,g+.75,FI,.08);T.r(.6,g+1.25,T.l-.1,g+1.35,SC,.1);T.r(.1,g-1,.2,h,SC,.1)}}
+  // fronte verso la casa in sasso: finestre con cornice bianca e scuri celesti, porta
+  const u=M.l,CL=c(.72,.8,.88,1);for(const v of[2.5,5.1,u-3.1]){const w=v>8?.5:.4;M.r(v-w-.17,g+.75,v+w+.17,g+2.45,BI,.04);M.r(v-w,g+.95,v+w,g+2.3,FI,.07);for(const q of[-1,1])M.r(v+q*(w+.36)-.24,g+.9,v+q*(w+.36)+.24,g+2.35,CL,.1);M.r(v-.02,g+.95,v+.02,g+2.3,BI,.09)}M.r(7.75,g-1,9.05,g+2.55,BI,.04);M.r(7.95,g-1,8.85,g+2.35,LE,.07);
+  // retro bianco a due piani: scuri, porta con pensilina, contrafforte, marciapiede
+  {const R=sp(telaio(e,d)),l=R.l;R.r(0,g-2.5,l,h,BI,.04);for(const[v,k]of[[l-1.9,1],[l-5.6,0],[l-8,0],[l-10.8,0]].map(q=>[l-q[0],q[1]])){R.r(v-.42,g+1.85,v+.42,g+3.15,CE,.06);R.r(v-.33,g+1.95,v+.33,g+3.05,FI,.08);R.r(v-(k?.95:.62),g+1.95,v-.36,g+3.05,k?BI:c(.55,.58,.58,1),.12)}
+   R.blocco(3,3.6,g-2,g+1.45,0,.3,BI);R.blocco(2.94,3.66,g+1.45,g+1.52,0,.36,MA);R.r(4.3,g-1.2,5.2,g+1.25,LE,.07);q4(R.P(3.95,g+1.75,.04),R.P(5.6,g+1.75,.04),R.P(5.6,g+1.45,1),R.P(3.95,g+1.45,1),up(CE));R.r(6.2,g-1.2,6.9,g+1.2,VE,.08);R.r(8,g-1.2,8.8,g+1.15,c(.45,.47,.47,1),.07);R.r(10.7,g-.4,11.5,g+.9,c(.45,.47,.47,1),.07);R.blocco(9.4,9.5,g+1.2,g+1.3,0,.6,SC);R.blocco(2,12.5,g-1.5,g-.42,.05,1.5,c(.5,.5,.46,1))}
+  tetto(a,b,d,e,.5,h-.1,k+.1,h-.1,CR,c(.86,.54,.38,4));const K=telaio([5124.2,22622.4],[5125,22622.4]);K.blocco(.2,.38,h,k+1.5,-.09,.09,CE);
+  // piazzola di cemento verso il prato
+  const z=[[5117,22622.2],[5120.4,22619.6],[5124.6,22624.7],[5122.6,22625.6]],o=q=>[q[0],quota(...q)+.12,q[1]];q4(...z.map(o),up(c(.57,.56,.49,1)))}
  // tettoia a pilastri di blocchi, aperta verso la strada
- {const a=[5128.6,22636.4],b=[5136.4,22647],d=[5141.4,22643.2],e=[5135.6,22631.4],g=quota(...L(a,b,.5)),h=g+3.1;for(let k=0;k<5;k++){const q=L(a,b,.02+k*.24),M=telaio(L(a,b,k*.24),L(a,b,k*.24+.03)),y=quota(...q);M.blocco(0,.42,y-1,h,-.42,0,c(.74,.73,.7,3))}
-  const D=muro(d,e,h-.1,PS);for(const[x,y]of[[b,d],[e,a]]){const T=telaio(x,y),t0=x==b?T.l*.35:0,t1=x==b?T.l:T.l*.65;T.r(t0,giu(x,y),t1,h,PS)}
-  for(const[f,k,w,t]of[[.15,.45,1.6,1.7],[.55,.5,2.2,1.5],[.8,.5,2,1.9]]){const q=L(L(a,b,f),L(e,d,f),k),M=telaio(q,L(q,L(L(a,b,1),L(e,d,1),k),.3));M.blocco(0,w,quota(...q)-.5,quota(...q)+t,-.7,.7,c(.45,.33,.22,3))}
+{const a=[5128.6,22636.4],b=[5136.4,22647],d=[5141.4,22643.2],e=[5135.6,22631.4],g=quota(...L(a,b,.5)),h=g+3.1,BC=c(.86,.83,.76,3),LG=c(.45,.33,.22,1),W=telaio(a,b),fo=(T,w,k0,k1)=>{let u=0;for(const[x,y]of w){T.r(u,g-2.5,x,h,BC);T.r(x,g-2.5,y,g+k0,BC);T.r(x,g+k1,y,h,BC);u=y}T.r(u,g-2.5,T.l,h,BC)};
+  // pilastri sul fronte e a metà, trave di gronda
+  for(const f of[0,.25,.5,.75,.965])for(const k of f>.7?[0]:[0,1]){const M=telaio(L(L(a,b,f),L(e,d,f),k*.42),L(L(a,b,f+.03),L(e,d,f+.03),k*.42));M.blocco(0,.45,g-1.5,h+(k?.6:0),0,.45,BC)}W.blocco(0,W.l,h-.05,h+.12,.1,.35,LE);
+  // testata nord con la finestra murata a mattoni, testata sud e retro con tre aperture alte
+  {const T=sp(telaio(a,e));T.r(0,g-2.5,T.l-1.6,h,BC);T.piatto([[0,h],[T.l,h],[T.l*.64,h+.7]],BC,0);for(const o of[.05,-.05])T.r(3.9,g+1,5.1,g+2.4,c(.72,.4,.26,3),o);T.r(0,g-2.5,T.l-1.6,g-.35,PS,.03)}
+  {const T=sp(telaio(d,b));T.r(0,g-2.5,T.l,h,BC);T.piatto([[0,h],[T.l,h],[T.l*.36,h+.7]],BC,0)}
+  {const T=sp(telaio(e,d)),n=T.l;fo(T,[[1.3,3.1],[5,7.2],[9.3,11.9]],1.3,2.45);for(const[x,y]of[[1.3,3.1],[5,7.2],[9.3,11.9]])T.r(x-.2,g+2.45,y+.2,g+2.62,c(.66,.36,.3,1),.03);T.r(0,g-2.5,n,g-.2,PS,.03);for(const u of[4.2,8.4])T.r(u,g-.2,u+.45,h,c(.66,.65,.62,3),.02)
+   // pollaio basso addossato, con porticina, recinto e galline
+   const y=g-.75;T.blocco(.2,3.4,y-1,y+1.95,0,2.6,BC);q4(T.P(-.1,y+2.2,0),T.P(3.7,y+2.2,0),T.P(3.7,y+1.98,2.9),T.P(-.1,y+1.98,2.9),up(CE));T.r(.5,y-.5,1.5,y+1.7,LG,2.63);T.r(.6,y+.8,1.4,y+1.6,SC,2.66);
+   const rete=(p,q)=>{const M=telaio(p,q),k=Math.max(1,Math.round(M.l/2)),z0=quota(...p),z1=quota(...q);for(let i=0;i<=k;i++){const u=M.l*i/k,z=z0+(z1-z0)*i/k;M.blocco(u,u+.06,z-.4,z+1.35,-.03,.03,VE)}for(const v of[.15,.5,.9,1.3])q4(M.P(0,z0+v,0),M.P(M.l,z1+v,0),M.P(M.l,z1+v+.025,0),M.P(0,z0+v+.025,0),{c:c(.42,.5,.42,1)})},V=(u,o)=>{const q=T.P(u,0,o);return[q[0],q[2]]};rete(V(3.4,2.6),V(3.4,8));rete(V(3.4,8),V(-5,8));rete(V(-5,8),V(-5,0));rete(V(-5,0),V(0,0));
+   for(const[u,o,k]of[[1.2,4.6,0],[2.1,5.6,1],[-.6,5,2],[-1.6,3.7,0],[.4,6.6,1],[-2.8,6,2],[2.6,6.9,0]]){const q=V(u,o),z=quota(...q),M=telaio(q,[q[0]+Math.cos(u*3),q[1]+Math.sin(u*3)]),w=[c(.7,.4,.18,1),c(.3,.2,.15,1),c(.85,.8,.7,1)][k];M.blocco(-.17,.15,z+.12,z+.36,-.1,.1,w);M.blocco(.1,.2,z+.3,z+.52,-.05,.05,w);M.blocco(.11,.19,z+.52,z+.58,-.02,.02,c(.8,.12,.1,1));M.blocco(-.28,-.14,z+.28,z+.48,-.03,.03,w);M.blocco(-.03,.03,z-.05,z+.13,-.05,.05,c(.8,.6,.25,1))}}
+  // cassette blu, catasta di legna e rotopressa rossa
+  const I=(f,k)=>L(L(a,b,f),L(e,d,f),k),bl=(f,k,w,o,h0,h1,col)=>{const q=I(f,k),M=telaio(q,I(f+.1,k)),y=quota(...q);M.blocco(0,w,y+h0,y+h1,-o,o,col)};bl(.05,.12,2,.3,.75,1.25,BL);for(let k=0;k<6;k++)bl(.05+k*.025,.12,.03,.32,.75,1.27,c(.2,.38,.75,1));bl(.05,.12,2.1,.12,-.3,.7,LG);
+  for(let k=0;k<4;k++)bl(.27+k*.012,.55,2-k*.3,1.1-k*.25,k*.28-.1,k*.28+.2,c(.62,.46,.28,1));
+  const RR=c(.78,.3,.16,1);bl(.79,.3,1.9,1.2,.5,1.6,c(.78,.68,.5,1));bl(.8,.32,1.7,.95,1.6,2.35,RR);bl(.8,.12,1.7,.12,.35,1.1,RR);for(const f of[.785,.915])bl(f,.34,.22,.42,-.05,.75,c(.13,.13,.14,1));
   tetto(a,b,d,e,.36,h,h+.85,h-.1,GF,c(.72,.5,.38,4))}
 }
 /* ---------- castello di Case Bruciate: pianta dalle foto aeree, altezze dal modello delle superfici del 2008, fronte nord e lato strada dalle foto; cortile e fianchi non visibili stimati ---------- */
